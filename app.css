@@ -196,3 +196,10 @@ input[type="file"]::file-selector-button:hover{background:var(--border)}
 .dimhead .num{color:var(--saffron-ink)}
 :root[data-theme=dark] .dimhead .num{color:var(--saffron)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .dimhead .num{color:var(--saffron)}}
+
+/* Result score: the number keeps its width (global min-width:0 let it shrink
+   under the verdict), and its size follows the result column, not the window. */
+#res{container-type:inline-size}
+.big{align-items:center}
+.big .n{flex:none;font-size:clamp(56px,22cqi,88px)}
+.big .v{flex:1 1 auto}
