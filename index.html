@@ -19,36 +19,30 @@
     <img class="brand dark" src="assets/logo-white.png" alt="The Job Hackers" width="73" height="60">
     <span class="tool-name">Partner fit</span>
   </a>
-  <button id="bTheme" class="btn secondary theme-btn" type="button" aria-pressed="false">Dark mode</button>
+  <div class="views" role="tablist" aria-label="Views">
+    <a href="#evaluate" id="tEval" class="tab" role="tab" aria-selected="true">Evaluate</a>
+    <a href="#meeting" id="tMeet" class="tab" role="tab" aria-selected="false">Meeting view</a>
+  </div>
+  <div class="tools">
+    <button id="bWts" class="link-btn" type="button">Weights</button>
+    <button id="bTheme" class="btn secondary theme-btn" type="button" aria-pressed="false">Dark mode</button>
+  </div>
 </div></nav>
 
-<header class="site-header">
-  <div>
-    <h1>Partner fit evaluator</h1>
-    <p class="lede">Score a prospective partner against the five-part rubric, then take the talking points into your next partnerships meeting.</p>
-    <ol class="steps"><li>Add a partner</li><li>Answer the rubric questions</li><li>Copy the summary for your meeting</li></ol>
-  </div>
-  <div class="actions">
-    <button id="bNew" class="btn primary" type="button">Add a partner</button>
-    <button id="bMeet" class="btn secondary" type="button">Meeting view</button>
-    <button id="bWts" class="btn secondary" type="button">Weights</button>
-  </div>
-</header>
+<main>
+  <h1 class="sr">Partner fit evaluator</h1>
 
-<main class="app">
-  <aside id="side" class="panel">
-    <h2>Ranked partners</h2>
-    <input id="q" type="search" placeholder="Search partners" aria-label="Search partners">
-    <ul id="plist"></ul>
-    <div id="status">Connecting…</div>
-    <section id="cov">
-      <h2>Coverage</h2>
-      <p class="hint" style="margin:4px 0 0">Who your saved partners reach, and who they don't yet. Use it to spot which communities and regions TJH is missing.</p>
-      <div id="covb"></div>
-    </section>
-  </aside>
+  <div id="vEval" class="eval">
+    <aside id="side" class="panel col-side">
+      <button id="bNew" class="btn primary block" type="button">Add a partner</button>
+      <h2>Partners</h2>
+      <p class="hint" style="margin:2px 0 10px">Ranked by fit score</p>
+      <input id="q" type="search" placeholder="Search partners" aria-label="Search partners">
+      <ul id="plist"></ul>
+      <div id="status">Connecting…</div>
+    </aside>
 
-  <section id="ed">
+    <section id="ed" class="col-form">
     <form id="f" class="panel" autocomplete="off">
       <div id="aibox" class="aibox" hidden>
         <h2>Fill in with AI</h2>
@@ -95,23 +89,29 @@
         <button class="link-btn" id="bDel" type="button">Delete</button>
       </div>
     </form>
+    </section>
 
-    <aside id="res" class="panel" aria-live="polite"></aside>
-  </section>
-</main>
-
-<section id="meeting" class="wide" aria-labelledby="mtitle">
-  <div class="panel">
-    <div class="mhead">
-      <div>
-        <h2 id="mtitle">Meeting view</h2>
-        <p class="hint" style="margin:4px 0 0">Every saved partner, ranked and grouped by when to reach out, with a short summary each. Use it to run the prioritization discussion.</p>
-      </div>
-      <button id="bCopyAll" class="btn primary" type="button">Copy all</button>
-    </div>
-    <div id="mlist"></div>
+    <aside id="res" class="panel col-res" aria-live="polite"></aside>
   </div>
-</section>
+
+  <div id="vMeet" class="meet" hidden>
+    <section class="panel">
+      <div class="mhead">
+        <div>
+          <h2 id="mtitle">Meeting view</h2>
+          <p class="hint" style="margin:4px 0 0">Every saved partner, ranked and grouped by when to reach out, with a short summary each. Use it to run the prioritization discussion.</p>
+        </div>
+        <button id="bCopyAll" class="btn primary" type="button">Copy all</button>
+      </div>
+      <div id="mlist"></div>
+    </section>
+    <aside id="cov" class="panel col-cov">
+      <h2>Coverage</h2>
+      <p class="hint" style="margin:4px 0 0">Who your saved partners reach, and who they don't yet. Use it to spot which communities and regions TJH is missing.</p>
+      <div id="covb"></div>
+    </aside>
+  </div>
+</main>
 
 <div id="toast" role="status"><span id="tmsg"></span><button id="tundo" class="link-btn" type="button">Undo</button></div>
 
@@ -335,7 +335,7 @@ function renderRes(){
   $('#res').innerHTML=`<h2 style="overflow-wrap:anywhere">${esc(p.name||'New partner')}</h2>
    <div class="big"><span class="n">${score??'–'}</span><span class="v">${esc(v)}<small>${esc(vs)}${known<5&&score!=null?` · ${known} of 5 dimensions scored`:''}</small></span></div>
    ${tm?`<p class="timing"><strong>${esc(tm[0])}</strong><br>${esc(tm[1])}</p>`:''}
-   <div class="bars">${DIMS.map(d=>{const x=s[d.k];return`<div class="bar${x!=null&&x<=2?' low':''}"><div class="l"><span>${esc(d.t)}</span><span>${x??'–'} / 5</span></div><div class="t"><div class="f" style="width:${x?x/5*100:0}%"></div></div></div>`}).join('')}</div>
+   <div class="bars">${DIMS.map(d=>{const x=s[d.k];return`<div class="bar${x!=null&&x<=2?' low':''}"><div class="l"><button type="button" class="link-btn" data-jump="${d.k}">${esc(d.t)}</button><span>${x??'–'} / 5</span></div><div class="t"><div class="f" style="width:${x?x/5*100:0}%"></div></div></div>`}).join('')}</div>
    ${s.gap!=null&&s.gap<=2?'<div class="flag">Low on gaps filled: this partner mostly duplicates what TJH already does.</div>':''}
    ${s.warm!=null&&s.warm<=2&&score!=null&&score>=60?'<div class="flag">Good fit but a cold relationship – the next step is a warm introduction, not a pitch.</div>':''}
    ${ul('Strengths',pt.str)}${ul('Risks and watch-outs',pt.risk)}${ul('Questions for the team or the partner',pt.ask)}${ul('Collaboration ideas',pt.idea)}${ul('Discovery call questions',DISC)}
@@ -467,9 +467,8 @@ $('#f').addEventListener('submit',async e=>{e.preventDefault();cur=readForm();if
 $('#bNew').onclick=()=>{open(blank());$('#name').focus()};
 $('#plist').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;const p=partners.find(x=>x.id===b.dataset.id);if(p){open(p);if(innerWidth<860)$('#ed').scrollIntoView()}});
 $('#q').addEventListener('input',renderList);
-$('#bMeet').onclick=()=>$('#meeting').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 $('#bCopyAll').onclick=copyAll;
-$('#mlist').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;const p=partners.find(x=>x.id===b.dataset.open);if(p){open(p);$('#ed').scrollIntoView()}});
+$('#mlist').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;const p=partners.find(x=>x.id===b.dataset.open);if(p){open(p);location.hash='evaluate'}});
 $('#bDel').onclick=()=>{const p=readForm();if(!partners.some(x=>x.id===p.id)){open(blank());return}
   $('#delMsg').textContent=`${p.name} will be removed from the shared list. You can undo straight after.`;$('#dlgDel').showModal()};
 $('#dlgDel').addEventListener('close',async()=>{if($('#dlgDel').returnValue!=='yes')return;const p=partners.find(x=>x.id===cur.id);if(!p)return;
@@ -489,6 +488,12 @@ $('#dlgW').addEventListener('close',()=>{const r=$('#dlgW').returnValue;
   else if(r==='reset'){W={...DEFW}}else return;
   saveW();refresh();renderList()});
 
+// views
+function showView(){const m=location.hash==='#meeting';$('#vEval').hidden=m;$('#vMeet').hidden=!m;
+  $('#tEval').setAttribute('aria-selected',String(!m));$('#tMeet').setAttribute('aria-selected',String(m));window.scrollTo(0,0)}
+addEventListener('hashchange',showView);showView();
+// result bars jump to their section of the form
+$('#res').addEventListener('click',e=>{const b=e.target.closest('[data-jump]');if(b){const t=$('#d-'+b.dataset.jump);t.scrollIntoView({block:'start'});t.querySelector('input,select,button')?.focus({preventScroll:true})}});
 // theme switch
 function isDark(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
 function syncTheme(){const d=isDark();$('#bTheme').textContent=d?'Light mode':'Dark mode';$('#bTheme').setAttribute('aria-pressed',String(d))}

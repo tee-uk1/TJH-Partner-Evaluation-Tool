@@ -25,8 +25,6 @@ h1,h2,h3,.h1,.h2,.h3,label,.label,a,.link-btn,.tool-name{color:var(--head)}
   :root:not([data-theme=light]) .brand.light{display:none}
   :root:not([data-theme=light]) .brand.dark{display:block}}
 
-.site-header{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end;justify-content:space-between}
-.site-header .actions{margin:0;justify-content:flex-start}
 
 /* fields */
 input,select,textarea{font:inherit;width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-field);background:var(--field);color:var(--fieldink)}
@@ -35,11 +33,6 @@ textarea{min-height:80px;resize:vertical}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 16px}
 .hint{margin:4px 0 8px}
 
-/* layout: list | form + result */
-.app{max-width:var(--page-max);margin:0 auto;padding:28px var(--gutter) 56px;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;align-items:start}
-#ed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:24px;align-items:start}
-@media(max-width:1100px){#ed{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}}
 
 /* partner list */
 #plist{list-style:none;margin:12px 0 0;padding:0}
@@ -80,8 +73,6 @@ legend{display:contents}
 .scorebox .ov{color:var(--warnink);font-size:14px;font-weight:700}
 
 /* result: the one floating object */
-#res{position:sticky;top:16px;box-shadow:var(--shadow-hero)}
-@media(max-width:1100px){#res{position:static}}
 .big{display:flex;align-items:end;gap:14px;margin-top:10px}
 .big .n{font-weight:900;font-size:clamp(64px,9vw,96px);line-height:.85;color:var(--head);font-variant-numeric:tabular-nums}
 .big .v{font-weight:900;font-size:22px;line-height:1.15;color:var(--head)}
@@ -98,8 +89,6 @@ legend{display:contents}
 .sample{font-size:14px;font-weight:700;color:var(--warnink);margin-top:6px}
 .actions.left{justify-content:flex-start}
 
-/* coverage */
-#cov{margin-top:28px;border-top:1px solid var(--border);padding-top:20px}
 
 /* toast and dialogs */
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--lapis-dark);color:var(--saffron-50);border:1px solid var(--lapis-200);padding:8px 10px 8px 18px;border-radius:var(--radius-pill);display:none;gap:12px;align-items:center;z-index:9;max-width:calc(100% - 32px);box-shadow:var(--shadow-float)}
@@ -109,7 +98,7 @@ dialog::backdrop{background:rgba(31,31,94,.5)}
 dialog .actions{justify-content:flex-start}
 #wts .wr{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:10px;align-items:center;margin:8px 0}
 
-@media(max-width:600px){.btn{font-size:16px;padding:10px 20px}.panel{padding:16px}.app{padding:16px 12px 40px;gap:16px}}
+@media(max-width:600px){.btn{font-size:16px;padding:10px 20px}.panel{padding:16px}}
 @media(prefers-reduced-motion:no-preference){.bar .f{transition:width .3s}}
 
 /* field labels sit on their own line */
@@ -133,7 +122,6 @@ label .hint{margin:0;font-weight:400}
 @media(max-width:600px){.theme-btn{font-size:14px;padding:6px 14px}}
 
 /* meeting view */
-.wide{max-width:var(--page-max);margin:0 auto;padding:0 var(--gutter) 56px}
 .mhead{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:end}
 .mgroup{margin:28px 0 8px;font-size:18px;font-weight:900;border-bottom:2px solid var(--on);padding-bottom:6px}
 .mrows{list-style:none;margin:0;padding:0}
@@ -142,7 +130,7 @@ label .hint{margin:0;font-weight:400}
 .mrows p{margin:4px 0 0;max-width:80ch}
 .mrows p strong{color:var(--head)}
 .mname .link-btn{font-size:17px;font-weight:900;text-align:left;min-height:0}
-@media(max-width:600px){.wide{padding:0 12px 40px}.mrows li{grid-template-columns:40px minmax(0,1fr);gap:10px}.mrows .num{font-size:24px}}
+@media(max-width:600px){.mrows li{grid-template-columns:40px minmax(0,1fr);gap:10px}.mrows .num{font-size:24px}}
 
 /* Fill in with AI */
 .aibox{background:var(--field);border:1px solid var(--on);border-radius:var(--radius-field);padding:16px;margin-bottom:24px}
@@ -150,3 +138,39 @@ label .hint{margin:0;font-weight:400}
 .airow input{flex:1 1 240px}
 .aisrc{margin:8px 0 0;padding-left:20px;font-size:14px}
 .aisrc a{overflow-wrap:anywhere}
+
+/* ---------- layout ---------- */
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.topbar{position:sticky;top:0;z-index:5}
+.topbar-inner{max-width:1480px;gap:12px 20px;flex-wrap:wrap}
+.brand{height:48px}
+.views{display:flex;gap:6px;margin-right:auto}
+.tab{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:var(--radius-pill);font-weight:700;text-decoration:none;color:var(--on)}
+.tab:hover{background:var(--border)}
+.tab[aria-selected=true]{background:var(--on);color:var(--panel)}
+.tools{display:flex;gap:16px;align-items:center}
+main{max-width:1480px;margin:0 auto;padding:20px var(--gutter) 48px}
+.panel{padding:20px}
+.btn.block{width:100%;margin-bottom:18px}
+
+/* Evaluate: list | form | result. Side columns stay put while the form scrolls. */
+.eval{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr) minmax(0,370px);gap:20px;align-items:start}
+.col-side,.col-res{position:sticky;top:88px;max-height:calc(100vh - 104px);overflow:auto;overscroll-behavior:contain}
+.col-res{box-shadow:var(--shadow-hero)}
+#res .bar .link-btn{font-size:14px;font-weight:700;text-align:left}
+#dims fieldset{scroll-margin-top:96px}
+@media(max-width:1180px){.eval{grid-template-columns:minmax(0,250px) minmax(0,1fr)}.col-res{grid-column:2;position:static;max-height:none}}
+@media(max-width:860px){.eval{grid-template-columns:minmax(0,1fr)}.col-side,.col-res{grid-column:auto;position:static;max-height:none}.col-res{order:3}}
+
+/* Meeting view: summaries | coverage */
+.meet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:20px;align-items:start}
+.col-cov{position:sticky;top:88px;max-height:calc(100vh - 104px);overflow:auto;overscroll-behavior:contain}
+@media(max-width:960px){.meet{grid-template-columns:minmax(0,1fr)}.col-cov{position:static;max-height:none}}
+
+@media(max-width:700px){
+  .topbar{position:static}
+  .views{order:3;width:100%;margin:0}.tab{flex:1;justify-content:center;padding:0 10px}
+  .brand{height:40px}.tool-name{display:none}
+  main{padding:12px 12px 40px}
+}
