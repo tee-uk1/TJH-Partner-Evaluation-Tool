@@ -22,6 +22,7 @@ Scores are suggested from your answers, and you can override any of them. You ca
 - A **Meeting view** with a short summary of every partner and a **Copy all** button.
 - A **Copy research prompt** button that gives you a prompt to paste into Claude or another AI tool.
 - A light and dark mode switch.
+- **Export backup** and **Import backup**, to keep a copy of your partner list and move it between versions of the tool.
 
 ## Two versions
 
@@ -29,9 +30,10 @@ Scores are suggested from your answers, and you can override any of them. You ca
 |---|---|---|
 | Partner list | Shared with everyone you share the page with | Saved in your own browser only |
 | Fill in with AI (research from a website) | Yes | No |
+| Export and import backups | Yes | Yes |
 | Everything else | Yes | Yes |
 
-The shared list and the AI fill-in rely on claude.ai, so on GitHub Pages the tool saves partners in your browser instead and hides the AI box. Use the claude.ai version for team work.
+The shared list and the AI fill-in rely on claude.ai, so on GitHub Pages the tool saves partners in your browser instead and hides the AI box. Use the claude.ai version for team work. On the GitHub version, export a backup regularly, because clearing your browser data deletes the list.
 
 ## Files
 

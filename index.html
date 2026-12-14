@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TJH partner fit</title>
-<meta name="claude:search" content="A partner evaluation tool that scores prospective partners against a five-part rubric: gaps filled, reach and active community, potential and stage, diversity and demographics, and recency (how warm the relationship is). Add a partner, answer guided questions, and get a weighted fit score, a verdict, when to reach out, discovery call questions, a research prompt and talking points for a partnerships meeting. Works like a scorecard or lead-qualification sheet with a ranked list of all partners and a Fill in with AI box that researches a partner from their website, a meeting view with a short ranked summary of every partner, a light and dark mode switch, and a coverage panel showing which communities, regions and contributions those partners reach.">
+<meta name="claude:search" content="A partner evaluation tool that scores prospective partners against a five-part rubric: gaps filled, reach and active community, potential and stage, diversity and demographics, and recency (how warm the relationship is). Add a partner, answer guided questions, and get a weighted fit score, a verdict, when to reach out, discovery call questions, a research prompt and talking points for a partnerships meeting. Works like a scorecard or lead-qualification sheet with a ranked list of all partners and a Fill in with AI box that researches a partner from their website, a meeting view with a short ranked summary of every partner, a light and dark mode switch, export and import of a backup file, and a coverage panel showing which communities, regions and contributions those partners reach.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
@@ -40,6 +40,10 @@
       <input id="q" type="search" placeholder="Search partners" aria-label="Search partners">
       <ul id="plist"></ul>
       <div id="status">Connecting…</div>
+      <div class="backup">
+        <button id="bExport" class="link-btn" type="button">Export backup</button>
+        <button id="bImport" class="link-btn" type="button">Import backup</button>
+      </div>
     </aside>
 
     <section id="ed" class="col-form">
@@ -121,6 +125,31 @@
     <p class="hint">How much each dimension counts towards the 0–100 fit score. They don't need to add up to 100.</p>
     <div id="wrows"></div>
     <div class="actions"><button class="btn primary" value="ok">Save weights</button><button class="btn secondary" value="reset" id="wReset">Reset</button><button class="link-btn" value="cancel">Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgExp">
+  <form method="dialog">
+    <h2>Export backup</h2>
+    <p class="hint" id="expInfo"></p>
+    <label for="expTxt">Backup text</label>
+    <textarea id="expTxt" rows="8" readonly></textarea>
+    <p id="expMsg" class="hint" role="status" aria-live="polite"></p>
+    <div class="actions"><button type="button" class="btn primary" id="bDl">Download file</button><button type="button" class="btn secondary" id="bExpCopy">Copy</button><button class="link-btn" value="close">Close</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgImp">
+  <form method="dialog">
+    <h2>Import backup</h2>
+    <p class="hint">Choose a backup file, or paste its text. Partners in the backup are added. Any that already exist here are replaced by the backup's version. Nothing else is deleted.</p>
+    <label for="impFile">Backup file</label>
+    <input id="impFile" type="file" accept=".json,application/json,text/plain">
+    <label for="impTxt">Or paste the backup text</label>
+    <textarea id="impTxt" rows="5"></textarea>
+    <div class="chips" style="margin-top:12px"><label><input type="checkbox" id="impW">Also use the backup's weights</label></div>
+    <p id="impMsg" class="hint" role="status" aria-live="polite"></p>
+    <div class="actions"><button type="button" class="btn primary" id="bImpGo" disabled>Import</button><button class="link-btn" value="close">Cancel</button></div>
   </form>
 </dialog>
 
@@ -488,6 +517,60 @@ $('#dlgW').addEventListener('close',()=>{const r=$('#dlgW').returnValue;
   else if(r==='reset'){W={...DEFW}}else return;
   saveW();refresh();renderList()});
 
+// ---------- backup ----------
+let dl=null, pending=null, pendingW=null;
+const localDate=()=>{const d=today();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+function backupText(){return JSON.stringify({app:'tjh-partner-fit',version:1,exported:new Date().toISOString(),weights:{...W},partners},null,1)}
+$('#bExport').onclick=()=>{
+  $('#expTxt').value=backupText();$('#expMsg').textContent='';
+  $('#expInfo').textContent=`All ${partners.length} partner${partners.length===1?'':'s'} and the rubric weights. Keep the file somewhere safe, such as Google Drive or ClickUp, and use Import backup to restore it or move it to another copy of the tool.`;
+  $('#dlgExp').showModal();
+};
+$('#bExpCopy').onclick=()=>navigator.clipboard.writeText($('#expTxt').value).then(()=>$('#expMsg').textContent='Copied. Paste it into a document or note to keep it.',()=>$('#expMsg').textContent='Copy was blocked. Select the text above and copy it yourself.');
+$('#bDl').onclick=async()=>{
+  const name=`tjh-partners-${localDate()}.json`, data=$('#expTxt').value;
+  if(dl){try{await dl.save({filename:name,data});$('#expMsg').textContent='Saved '+name}catch(e){$('#expMsg').textContent='The download was cancelled or blocked. Use Copy instead.'}return}
+  if(window.claude?.use){$('#expMsg').textContent='Downloads aren\'t available here. Use Copy instead.';return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  $('#expMsg').textContent='Downloaded '+name;
+};
+function cleanPartner(x){
+  if(!x||typeof x!=='object'||typeof x.name!=='string'||!x.name.trim())return null;
+  const b=blank(),o={};
+  for(const k of Object.keys(b)){const v=x[k],d=b[k];
+    if(k==='s'){o.s={};if(v&&typeof v==='object')DIMS.forEach(dm=>{const n=v[dm.k];if(Number.isInteger(n)&&n>=1&&n<=5)o.s[dm.k]=n})}
+    else if(Array.isArray(d))o[k]=Array.isArray(v)?v.filter(y=>typeof y==='string').map(y=>y.slice(0,60)).slice(0,30):[];
+    else if(typeof d==='string')o[k]=typeof v==='string'?v.slice(0,k==='notes'?6000:k==='what'?1000:300):(typeof v==='number'&&Number.isFinite(v)?String(v):d);
+    else if(typeof d==='boolean')o[k]=v===true;
+    else if(typeof d==='number')o[k]=Number.isFinite(v)?v:d;}
+  o.id=typeof x.id==='string'&&/^[\w-]{1,40}$/.test(x.id)?x.id:b.id;
+  return o;
+}
+function previewImport(){
+  pending=null;pendingW=null;$('#bImpGo').disabled=true;
+  const t=$('#impTxt').value.trim();if(!t){$('#impMsg').textContent='';return}
+  let data;try{data=JSON.parse(t)}catch{$('#impMsg').textContent='That isn\'t a backup from this tool. Check you copied all of it.';return}
+  const list=Array.isArray(data)?data:Array.isArray(data?.partners)?data.partners:null;
+  if(!list){$('#impMsg').textContent='No partners found in that backup.';return}
+  const ok=list.map(cleanPartner).filter(Boolean);
+  if(!ok.length){$('#impMsg').textContent='No usable partners found in that backup.';return}
+  if(data?.weights&&typeof data.weights==='object'){pendingW={};DIMS.forEach(d=>{const n=+data.weights[d.k];pendingW[d.k]=Number.isFinite(n)?Math.max(0,Math.min(100,n)):DEFW[d.k]})}
+  const ids=new Set(partners.map(p=>p.id)),upd=ok.filter(p=>ids.has(p.id)).length;
+  $('#impMsg').textContent=`Found ${ok.length} partner${ok.length===1?'':'s'}: ${ok.length-upd} new, ${upd} will replace the version here.`+(list.length>ok.length?` ${list.length-ok.length} skipped because they had no name.`:'');
+  pending=ok;$('#bImpGo').disabled=false;
+}
+$('#bImport').onclick=()=>{$('#impTxt').value='';$('#impFile').value='';$('#impW').checked=false;$('#impMsg').textContent='';pending=null;$('#bImpGo').disabled=true;$('#dlgImp').showModal()};
+$('#impTxt').addEventListener('input',previewImport);
+$('#impFile').addEventListener('change',async()=>{const f=$('#impFile').files[0];if(!f)return;
+  if(f.size>5e6){$('#impMsg').textContent='That file is too big to be a backup.';return}
+  $('#impTxt').value=await f.text();previewImport()});
+$('#bImpGo').onclick=async()=>{
+  if(!pending)return;const list=pending;$('#bImpGo').disabled=true;
+  for(let i=0;i<list.length;i++){$('#impMsg').textContent=`Importing ${i+1} of ${list.length}…`;await save(list[i])}
+  if($('#impW').checked&&pendingW){W={...pendingW};await saveW();refresh()}
+  renderList();$('#dlgImp').close();toast(`Imported ${list.length} partner${list.length===1?'':'s'}`);
+};
+
 // views
 function showView(){const m=location.hash==='#meeting';$('#vEval').hidden=m;$('#vMeet').hidden=!m;
   $('#tEval').setAttribute('aria-selected',String(!m));$('#tMeet').setAttribute('aria-selected',String(m));window.scrollTo(0,0)}
@@ -596,6 +679,7 @@ window.claude?.hot?.snapshot?.(()=>({cur:readForm()}));
 // ---------- boot ----------
 function boot(hot){
   initAI();
+  window.claude?.use?.('downloads').then(d=>{dl=d}).catch(()=>{});
   open(hot?.cur||blank());
   if(hot?.cur)dirty=true;
   const local=()=>{partners=lsGet(LS)||[];W={...DEFW,...(lsGet(LSW)||{})};$('#status').textContent='Saved in this browser only – open the shared link to work as a team.';renderList();refresh()};

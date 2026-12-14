@@ -174,3 +174,9 @@ main{max-width:1480px;margin:0 auto;padding:20px var(--gutter) 48px}
   .brand{height:40px}.tool-name{display:none}
   main{padding:12px 12px 40px}
 }
+
+/* backup */
+.backup{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.backup .link-btn{min-height:32px}
+dialog textarea{font-size:14px}
+dialog input[type=file]{min-height:0;padding:8px;background:var(--field)}
