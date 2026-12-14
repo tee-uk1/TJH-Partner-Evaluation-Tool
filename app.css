@@ -180,3 +180,19 @@ main{max-width:1480px;margin:0 auto;padding:20px var(--gutter) 48px}
 .backup .link-btn{min-height:32px}
 dialog textarea{font-size:14px}
 dialog input[type=file]{min-height:0;padding:8px;background:var(--field)}
+
+/* ---------- theme-safe colors for brand.css components ----------
+   brand.css colors typed inputs, the caret, checkboxes, focus rings and the
+   file button in fixed Lapis, which vanishes on the dark background.
+   These use the role tokens so both themes stay readable. */
+body{caret-color:var(--on);accent-color:var(--on)}
+input[type="text"],input[type="email"],input[type="url"],input[type="search"],input[type="number"],input[type="date"],textarea,select{color:var(--fieldink);background:var(--field);border-color:var(--border)}
+input:focus,textarea:focus,select:focus{outline-color:var(--on)}
+.chips input{accent-color:var(--on)}
+input[type="file"]{color:var(--text)}
+input[type="file"]::file-selector-button{color:var(--on);box-shadow:inset 0 0 0 2px var(--on)}
+input[type="file"]::file-selector-button:hover{background:var(--border)}
+/* Section numbers: Saffron ink on light (Saffron dark is only 2.6:1 there), Saffron on dark */
+.dimhead .num{color:var(--saffron-ink)}
+:root[data-theme=dark] .dimhead .num{color:var(--saffron)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .dimhead .num{color:var(--saffron)}}
