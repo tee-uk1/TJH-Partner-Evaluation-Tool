@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TJH partner fit</title>
+<meta name="claude:search" content="A partner evaluation tool that scores prospective partners against a five-part rubric: gaps filled, reach and active community, potential and stage, diversity and demographics, and recency (how warm the relationship is). Add a partner, answer guided questions, and get a weighted fit score, a verdict, when to reach out, discovery call questions, a research prompt and talking points for a partnerships meeting. Works like a scorecard or lead-qualification sheet with a ranked list of all partners and a Fill in with AI box that researches a partner from their website, a meeting view with a short ranked summary of every partner, a light and dark mode switch, and a coverage panel showing which communities, regions and contributions those partners reach.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="brand.css">
+<link rel="stylesheet" href="app.css">
+<script>try{const t=localStorage.getItem('tjh-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+</head>
+<body>
+<nav class="topbar"><div class="topbar-inner">
+  <a href="https://www.thejobhackers.org/" class="brand-link" aria-label="The Job Hackers home">
+    <img class="brand light" src="assets/logo-lapis.png" alt="The Job Hackers" width="73" height="60">
+    <img class="brand dark" src="assets/logo-white.png" alt="The Job Hackers" width="73" height="60">
+    <span class="tool-name">Partner fit</span>
+  </a>
+  <button id="bTheme" class="btn secondary theme-btn" type="button" aria-pressed="false">Dark mode</button>
+</div></nav>
+
+<header class="site-header">
+  <div>
+    <h1>Partner fit evaluator</h1>
+    <p class="lede">Score a prospective partner against the five-part rubric, then take the talking points into your next partnerships meeting.</p>
+    <ol class="steps"><li>Add a partner</li><li>Answer the rubric questions</li><li>Copy the summary for your meeting</li></ol>
+  </div>
+  <div class="actions">
+    <button id="bNew" class="btn primary" type="button">Add a partner</button>
+    <button id="bMeet" class="btn secondary" type="button">Meeting view</button>
+    <button id="bWts" class="btn secondary" type="button">Weights</button>
+  </div>
+</header>
+
+<main class="app">
+  <aside id="side" class="panel">
+    <h2>Ranked partners</h2>
+    <input id="q" type="search" placeholder="Search partners" aria-label="Search partners">
+    <ul id="plist"></ul>
+    <div id="status">Connecting…</div>
+    <section id="cov">
+      <h2>Coverage</h2>
+      <p class="hint" style="margin:4px 0 0">Who your saved partners reach, and who they don't yet. Use it to spot which communities and regions TJH is missing.</p>
+      <div id="covb"></div>
+    </section>
+  </aside>
+
+  <section id="ed">
+    <form id="f" class="panel" autocomplete="off">
+      <div id="aibox" class="aibox" hidden>
+        <h2>Fill in with AI</h2>
+        <p class="hint" style="margin:4px 0 10px">Paste the partner's website (or their name). Claude searches the web and fills in the form below. Nothing is saved until you check it and click Save.</p>
+        <div class="airow">
+          <input id="aiq" type="text" placeholder="https://their-website.org" aria-label="Partner website or name">
+          <button id="bAI" class="btn primary" type="button">Research and fill in</button>
+          <button id="bAIstop" class="link-btn" type="button" hidden>Stop</button>
+        </div>
+        <p id="aimsg" class="hint" role="status" aria-live="polite" style="margin:8px 0 0"></p>
+        <ul id="aisrc" class="aisrc"></ul>
+      </div>
+      <fieldset>
+        <legend><h2>The partner</h2></legend>
+        <div class="grid2">
+          <div><label for="name">Name</label><input id="name" required></div>
+          <div><label for="url">Website</label><input id="url" type="url" placeholder="https://"></div>
+          <div><label for="type">Type of organization</label><select id="type"></select></div>
+          <div><label for="contact">Their contact</label><input id="contact" placeholder="Name and role"></div>
+          <div><label for="owner">TJH owner</label><input id="owner" placeholder="Who on the team leads this"></div>
+          <div><label for="stat">Pipeline status</label><select id="stat"></select></div>
+        </div>
+        <label for="what">What they do</label>
+        <textarea id="what" placeholder="One or two lines on their mission and offer"></textarea>
+        <div id="sampleNote" class="sample" hidden>Example partner: fictional, for trying the tool out.</div>
+      </fieldset>
+      <div id="dims"></div>
+      <fieldset>
+        <legend><h2>Collaboration ideas and notes</h2></legend>
+        <div class="grid2">
+          <div><label for="depth">How deep a collaboration to aim for</label><select id="depth"></select></div>
+          <div><label for="seller">Are they mainly selling a product to job seekers?</label><select id="seller"></select></div>
+        </div>
+        <span class="label subl">What kind of collaboration are you thinking of?</span>
+        <div class="chips" id="collab"></div>
+        <div class="chips" style="margin-top:14px"><label><input type="checkbox" id="checked">Research checked by a person</label></div>
+        <p class="hint">AI research can get you part of the way. Tick this once someone has checked the facts.</p>
+        <label for="notes">Notes</label>
+        <textarea id="notes" placeholder="Anything the team should know"></textarea>
+      </fieldset>
+      <div class="actions left">
+        <button class="btn primary" id="bSave" type="submit">Save partner</button>
+        <button class="btn secondary" id="bEx" type="button">Fill with example</button>
+        <button class="link-btn" id="bDel" type="button">Delete</button>
+      </div>
+    </form>
+
+    <aside id="res" class="panel" aria-live="polite"></aside>
+  </section>
+</main>
+
+<section id="meeting" class="wide" aria-labelledby="mtitle">
+  <div class="panel">
+    <div class="mhead">
+      <div>
+        <h2 id="mtitle">Meeting view</h2>
+        <p class="hint" style="margin:4px 0 0">Every saved partner, ranked and grouped by when to reach out, with a short summary each. Use it to run the prioritization discussion.</p>
+      </div>
+      <button id="bCopyAll" class="btn primary" type="button">Copy all</button>
+    </div>
+    <div id="mlist"></div>
+  </div>
+</section>
+
+<div id="toast" role="status"><span id="tmsg"></span><button id="tundo" class="link-btn" type="button">Undo</button></div>
+
+<dialog id="dlgW">
+  <form method="dialog" id="wts">
+    <h2>Rubric weights</h2>
+    <p class="hint">How much each dimension counts towards the 0–100 fit score. They don't need to add up to 100.</p>
+    <div id="wrows"></div>
+    <div class="actions"><button class="btn primary" value="ok">Save weights</button><button class="btn secondary" value="reset" id="wReset">Reset</button><button class="link-btn" value="cancel">Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgDel">
+  <form method="dialog">
+    <h2>Delete this partner?</h2>
+    <p id="delMsg"></p>
+    <div class="actions"><button class="btn primary" value="yes">Delete</button><button class="btn secondary" value="no">Keep</button></div>
+  </form>
+</dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(x,a=1,b=5)=>Math.max(a,Math.min(b,x));
+const opts=(arr,sel)=>arr.map(([v,t])=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(t)}</option>`).join('');
+const chips=(name,arr)=>arr.map(([v,t])=>`<label><input type="checkbox" name="${name}" value="${esc(v)}">${esc(t)}</label>`).join('');
+
+const TYPES=[['community','Community or network'],['nonprofit','Nonprofit or charity'],['employer','Employer'],['training','Training provider or bootcamp'],['edu','University or college'],['recruiter','Recruiter or job board'],['media','Media, creator or podcast'],['public','Government or public body'],['other','Other']];
+const STATS=[['idea','Idea – not contacted'],['research','Researching'],['reached','Reached out'],['talking','In conversation'],['active','Active partner'],['paused','Paused']];
+const AREAS=[['place','Job placement and career transition'],['skills','Skills training'],['exp','Practical experience'],['net','Networking']];
+const ADDS=[['hire','Employer or hiring access'],['mentor','Mentoring'],['fund','Funding or sponsorship'],['well','Wellbeing support'],['industry','Specialist industry expertise'],['media','Content and media reach'],['events','Events or venues'],['tools','Tools or tech'],['research','Research and data'],['comm','Access to new communities'],['back','Back-to-work support for the long-term unemployed']];
+const STAGES=[['','Not sure yet'],['idea','Idea or just launched'],['early','Early (under 2 years)'],['growing','Growing'],['established','Established'],['mature','Mature, slow-moving']];
+const STAB=[['','Not sure yet'],['secure','Stable funding or revenue'],['ok','Reasonably stable'],['uncertain','Uncertain or at risk']];
+const AMB=[['','Not sure yet'],['high','Wants to grow well beyond today\'s reach'],['med','Steady'],['low','Happy to stay local or small']];
+const DEPTH=[['','Not sure yet'],['aware','Awareness – mention each other, pass on contacts'],['promo','Promotion – share posts, newsletters and events'],['present','Presence – talks, panels, being at their events'],['project','Collaborative project – build something together']];
+const SELL=[['','Not sure yet'],['no','No'],['partly','Partly – they have a paid offer'],['yes','Yes – selling is their main aim']];
+const GEO=[['','Not sure yet'],['local','One city or region'],['national','National'],['multi','A few countries'],['global','Global']];
+const COMMS=[['career','Career changers'],['grad','Early career and graduates'],['women','Women in tech'],['eth','Ethnic minority professionals'],['neuro','Neurodivergent people'],['dis','Disabled people'],['vet','Veterans'],['ret','Returners after a break'],['mig','Refugees and migrants'],['lgbt','LGBTQ+'],['50','Over 50s'],['low','Low-income backgrounds']];
+const RELS=[['','Not sure yet'],['none','No contact yet'],['cold','Cold – one-way or no reply'],['met','Met or spoken once'],['ongoing','Ongoing conversation'],['partner','Existing partner or friend of TJH']];
+const COLLAB=[['event','Co-hosted event'],['promo','Promo swap'],['refer','Referrals'],['content','Content or guest post'],['mentor','Mentoring exchange'],['thought','Thought sharing or panel'],['sponsor','Sponsorship']];
+
+const DIMS=[
+ {k:'gap',t:'Gaps filled',q:'Do they fill gaps in knowledge work that TJH hasn\'t focused on yet, rather than duplicate what TJH does?',w:25,
+  anc:['Does what TJH does, for the same people','Mostly overlaps with TJH','Some overlap, some new','Mostly complements TJH','Fills a clear gap for TJH members'],
+  html:`<span class="label subl">Which TJH areas do they also cover?</span><p class="hint" style="margin:0">Overlap isn't bad, but it means you'll need to agree who does what.</p>
+   <div class="chips">${chips('ov',AREAS)}</div>
+   <span class="label subl">What do they bring that TJH doesn't?</span><div class="chips">${chips('adds',ADDS)}</div>`},
+ {k:'reach',t:'Reach and active community',q:'Total audience compared with active, engaged members.',w:20,
+  anc:['Small or mostly inactive','Modest, low engagement','Solid audience, some engagement','Large and engaged','Large, highly active community'],
+  html:`<div class="grid2"><div><label for="total">Total audience <span class="hint">followers, members, list</span></label><input id="total" type="number" min="0" inputmode="numeric"></div>
+   <div><label for="active">Active members <span class="hint">monthly active, event attendance</span></label><input id="active" type="number" min="0" inputmode="numeric"></div></div>
+   <label for="chan">Main channels</label><input id="chan" placeholder="e.g. Slack, LinkedIn, newsletter, meetups">`},
+ {k:'pot',t:'Potential and stage',q:'Maturity, stability and ambition: how far do they want to go? Most organizations pivot every six months or so, so weigh direction over stability alone.',w:20,
+  anc:['Idea stage or unstable','Early and uncertain','Stable but static','Growing with clear plans','Established and ambitious'],
+  html:`<div class="grid2"><div><label for="stage">Stage</label><select id="stage">${opts(STAGES)}</select></div>
+   <div><label for="stab">Stability</label><select id="stab">${opts(STAB)}</select></div>
+   <div><label for="amb">Ambition</label><select id="amb">${opts(AMB)}</select></div></div>`},
+ {k:'div',t:'Diversity and demographics',q:'Geography, cultural representation and professional focus.',w:15,
+  anc:['Same groups TJH already reaches','A small extension','Some new places or groups','New regions or communities','Opens communities TJH barely reaches'],
+  html:`<div class="grid2"><div><label for="geo">Geographic reach</label><select id="geo">${opts(GEO)}</select></div>
+   <div><label for="where">Main countries or regions</label><input id="where" placeholder="e.g. UK, Nigeria, India"></div></div>
+   <span class="label subl">Communities they serve well</span><div class="chips">${chips('comms',COMMS)}</div>
+   <label for="focus">Professional field or association</label><input id="focus" placeholder="e.g. healthcare, product, data, trades">`},
+ {k:'warm',t:'Recency',q:'How warm is this relationship currently? Who have we spoken to recently, and who do we already work with?',w:20,
+  anc:['No contact','Cold or one-way','Met or spoken once','Ongoing conversation','Active, trusted relationship'],
+  html:`<div class="grid2"><div><label for="rel">Relationship now</label><select id="rel">${opts(RELS)}</select></div>
+   <div><label for="last">Last meaningful contact</label><input id="last" type="date"></div></div>
+   <label for="intro">Warm intro path</label><input id="intro" placeholder="Who in TJH or our network knows them?">`}
+];
+
+$('#type').innerHTML=opts(TYPES,'community');
+$('#stat').innerHTML=opts(STATS,'idea');
+$('#collab').innerHTML=chips('collab',COLLAB);
+$('#depth').innerHTML=opts(DEPTH);$('#seller').innerHTML=opts(SELL);
+$('#dims').innerHTML=DIMS.map((d,i)=>`<fieldset id="d-${d.k}"><legend><div class="dimhead"><h2><span class="num">${i+1}</span>${esc(d.t)}</h2><span class="w" id="w-${d.k}"></span></div></legend>
+ <p class="hint" style="margin:4px 0 0">${esc(d.q)}</p>${d.html}
+ <div class="scorebox"><div class="top"><strong>Score</strong><span class="seg" role="group" aria-label="${esc(d.t)} score">${[1,2,3,4,5].map(n=>`<button type="button" data-d="${d.k}" data-n="${n}" aria-pressed="false">${n}</button>`).join('')}</span>
+ <span class="sug" id="sg-${d.k}"></span></div><div class="anc" id="an-${d.k}"></div></div></fieldset>`).join('');
+
+// ---------- state ----------
+const DEFW=Object.fromEntries(DIMS.map(d=>[d.k,d.w]));
+let W={...DEFW}, partners=[], cur=null, dirty=false, db=null, shared=false, undo=null;
+const LS='tjh-partners-v1', LSW='tjh-weights-v1';
+const blank=()=>({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:'',url:'',type:'community',contact:'',owner:'',stat:'idea',what:'',ov:[],adds:[],total:'',active:'',chan:'',stage:'',stab:'',amb:'',geo:'',where:'',comms:[],focus:'',rel:'',last:'',intro:'',collab:[],depth:'',seller:'',checked:false,notes:'',s:{},created:Date.now(),updated:Date.now()});
+const F=['name','url','type','contact','owner','stat','what','total','active','chan','stage','stab','amb','geo','where','focus','rel','last','intro','depth','seller','notes'];
+const M=['ov','adds','comms','collab'];
+
+function readForm(){
+  const p={...cur};
+  F.forEach(k=>p[k]=$('#'+k).value.trim());
+  M.forEach(k=>p[k]=[...document.querySelectorAll(`input[name=${k}]:checked`)].map(x=>x.value));
+  p.checked=$('#checked').checked;
+  return p;
+}
+function fillForm(p){
+  F.forEach(k=>$('#'+k).value=p[k]??'');
+  M.forEach(k=>document.querySelectorAll(`input[name=${k}]`).forEach(x=>x.checked=(p[k]||[]).includes(x.value)));
+  $('#checked').checked=!!p.checked;
+  $('#sampleNote').hidden=!p.sample;
+}
+
+// ---------- scoring ----------
+function today(){const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function monthsSince(s){if(!s)return null;const [y,m,d]=s.split('-').map(Number);return (today()-new Date(y,m-1,d))/(30.44*864e5)}
+const tier=n=>n>=10000?5:n>=2000?4:n>=500?3:n>=100?2:1;
+function suggest(p){
+  const g={};
+  // gap
+  g.gap=(p.adds.length||p.ov.length)?Math.round(clamp(2+p.adds.length*.75-p.ov.length*.5+(p.ov.length===0&&p.adds.length?0.5:0))):null;
+  // reach
+  const tot=+p.total||0, act=+p.active||0;
+  if(act){let s=tier(act);const r=tot?act/tot:null;if(r!=null&&r>=.3)s+=.5;if(r!=null&&r<.05)s-=1;g.reach=Math.round(clamp(s))}
+  else if(tot)g.reach=Math.round(clamp(tier(tot)-1));
+  else g.reach=null;
+  // potential
+  if(p.stage||p.stab||p.amb){let s={idea:2,early:3,growing:4,established:4,mature:3}[p.stage]??3;
+    s+={secure:.5,ok:0,uncertain:-1}[p.stab]??0;s+={high:.75,med:0,low:-.75}[p.amb]??0;g.pot=Math.round(clamp(s))}else g.pot=null;
+  // diversity
+  if(p.geo||p.comms.length){let s={local:2,national:2.5,multi:3.5,global:4}[p.geo]??2.5;s+=Math.min(p.comms.length,3)*.5;g.div=Math.round(clamp(s))}else g.div=null;
+  // warmth
+  if(p.rel||p.last){let s={none:1,cold:2,met:3,ongoing:4,partner:5}[p.rel]??2;const m=monthsSince(p.last);
+    if(m!=null){if(m>12)s-=1.5;else if(m>6)s-=.75;else if(m<1&&s<5)s+=.5}g.warm=Math.round(clamp(s))}else g.warm=null;
+  return g;
+}
+function scores(p){const g=suggest(p);return Object.fromEntries(DIMS.map(d=>[d.k,p.s?.[d.k]??g[d.k]]))}
+function total(p){
+  const s=scores(p);let sw=0,acc=0,known=0;
+  DIMS.forEach(d=>{const w=+W[d.k]||0;if(s[d.k]!=null){acc+=w*(s[d.k]-1)/4;sw+=w;known++}});
+  return {score:sw?Math.round(acc/sw*100):null,known,s};
+}
+function verdict(n,s){
+  if(n==null)return['Not scored yet','Answer a few questions to see a score'];
+  if(s.gap!=null&&s.gap<=2&&n>=60)return['Explore with care','Strong on paper, but overlaps a lot with TJH'];
+  if(n>=75)return['Prioritize','Strong fit – put time into this one'];
+  if(n>=60)return['Explore','Promising – worth a conversation'];
+  if(n>=45)return['Keep warm','Some fit – a light-touch collab or wait'];
+  return['Not now','Weak fit on the current rubric'];
+}
+function timing(n,s){
+  if(n==null)return null;
+  const warm=s.warm??0;
+  if(n>=60&&warm>=3)return['Reach out now','Book a short discovery call'];
+  if(n>=60)return['Reach out now, via an introduction','Find a warm intro, then send a tailored message (not a bulk email)'];
+  if(n>=45)return['Next quarter','Keep in the pool and follow up lightly, every few weeks at most'];
+  return['Revisit in 6 months','Park for now – a friendly chat or passing on a contact is still fine'];
+}
+const lbl=(arr,v)=>(arr.find(a=>a[0]===v)||[,''])[1];
+const list=(arr,vs)=>vs.map(v=>lbl(arr,v).toLowerCase()).join(', ');
+
+// ---------- discussion points ----------
+function points(p){
+  const {s}=total(p), g=suggest(p), str=[],risk=[],ask=[],idea=new Set();
+  const tot=+p.total||0, act=+p.active||0, m=monthsSince(p.last);
+  // gaps
+  if(p.adds.length)str.push(`Brings what TJH doesn't offer: ${list(ADDS,p.adds)}.`);
+  if(p.ov.length>=3)risk.push(`Overlaps with TJH on ${list(AREAS,p.ov)}. Could feel like a competitor – agree who leads on what before promoting each other.`);
+  else if(p.ov.length)ask.push(`They also do ${list(AREAS,p.ov)}. Could we co-deliver or refer between programs rather than duplicate?`);
+  if(!p.adds.length&&!p.ov.length)ask.push('What would they bring to TJH members that we can\'t offer ourselves?');
+  // reach
+  if(act&&tot){const r=act/tot;
+    if(r>=.3)str.push(`Engaged community: about ${Math.round(r*100)}% of their ${tot.toLocaleString()} audience is active.`);
+    else if(r<.05)risk.push(`Big audience but low engagement (about ${(r*100).toFixed(1)}% active). Promo swaps may land less than the headline number suggests.`);}
+  if(tot&&!act)ask.push('We only know their total audience. Ask for active numbers: monthly active members, event turnout or newsletter open rate.');
+  if(!tot&&!act)ask.push('How big is their community, and how many are active each month?');
+  // potential
+  if(p.stage==='idea'||p.stage==='early')idea.add('Small pilot first – one co-hosted session – before any longer commitment');
+  if(p.stab==='uncertain')risk.push('Their stability is uncertain. Avoid anything TJH members would rely on long-term until that settles.');
+  if(p.amb==='high')str.push('Ambitious with clear growth plans – a chance to grow together and shape the partnership early.');
+  if(p.stage==='mature'&&p.amb==='low')risk.push('Mature but slow-moving – decisions may take time. Find the person who can say yes.');
+  if(!p.stage&&!p.stab&&!p.amb)ask.push('Where are they heading in the next 12 months, and how are they funded?');
+  // diversity
+  if(p.comms.length)str.push(`Reaches ${list(COMMS,p.comms)}${p.where?` in ${p.where}`:''}.`);
+  if(p.geo==='local')idea.add(`In-person meetup or workshop${p.where?' in '+p.where:''}`);
+  if(p.geo==='multi'||p.geo==='global')str.push('Reaches beyond one country, which matches TJH\'s international membership.');
+  if(!p.geo&&!p.comms.length)ask.push('Who are their members – where are they based and what backgrounds do they come from?');
+  if(p.focus)ask.push(`Does their focus on ${p.focus} match where TJH members want to work?`);
+  // warmth
+  if(p.rel==='none'||p.rel==='cold'||!p.rel){ask.push(p.intro?`Can ${p.intro} make a warm introduction?`:'Who in TJH or our network could make a warm introduction?');}
+  if(m!=null&&m>6)risk.push(`Last real contact was about ${Math.round(m)} months ago – reconnect before proposing anything big.`);
+  if(p.rel==='partner')ask.push('Existing relationship: what has worked so far, and what would we do more of?');
+  if(p.rel==='ongoing'&&!p.owner)risk.push('Conversation is live but nobody on the team owns it yet.');
+  if(!p.owner)ask.push('Who on the partnerships team will own this relationship?');
+  // selling and depth
+  if(p.seller==='yes')risk.push('Their main aim is selling a product to job seekers. Keep it to a friendly conversation and introductions; don\'t promote their product to members.');
+  if(p.seller==='partly')ask.push('They have a paid offer – what would they want from TJH members, and is there a sales angle to watch?');
+  if(p.depth==='project'&&(p.seller==='yes'||p.type==='employer'||p.type==='recruiter'))risk.push('Collaborative projects rarely suit businesses focused on their product. Awareness or promotion may be the realistic level.');
+  if(p.depth==='project')ask.push('What would a joint project produce, who builds it, and what does each side get?');
+  if(p.depth==='aware')idea.add('Ask them to mention TJH to organizations they know, and do the same for them');
+  if(!p.checked&&(p.what||p.total||p.active||p.comms.length||p.adds.length))risk.push('Research not yet checked by a person. Double-check the facts before any outreach.');
+  // ideas: TJH leans on events/panels and promo/content swaps, so those come first
+  const EV={community:'Co-hosted online meetup or panel for both communities',employer:'Panel where their hiring managers answer TJH members\' questions',training:'Joint webinar on breaking into '+(p.focus||'their field'),edu:'Career panel for their students with TJH volunteers',recruiter:'Live CV clinic or "what recruiters look for" panel',media:'Live panel or podcast recording with TJH speakers',public:'Roundtable on employment and skills with their team',nonprofit:'Joint webinar on a shared cause'};
+  const ev=[EV[p.type]||'Co-hosted webinar or panel on a shared topic'];
+  if(p.focus&&p.type!=='training')ev.push(`Thought-sharing session on careers in ${p.focus}`);
+  const pr=[(act>=2000||p.type==='media'||p.adds.includes('media'))?'Promo swap: feature each other in newsletters and social posts':'Content swap: guest post or member story on each other\'s channels'];
+  if(p.chan)pr.push(`Cross-post on their channels (${p.chan})`);
+  const before=[...idea];idea.clear();[...ev,...pr,...before].forEach(x=>idea.add(x));
+  if(p.adds.includes('mentor'))idea.add('Mentoring exchange between both communities');
+  if(p.adds.includes('fund'))idea.add('Sponsorship of a TJH program or event');
+  if(p.adds.includes('research'))idea.add('Joint report or thought-sharing session on hiring trends');
+  if(p.adds.includes('events'))idea.add('Co-hosted event at their venue or on their platform');
+  p.collab.forEach(c=>idea.add('Already on the table: '+lbl(COLLAB,c).toLowerCase()));
+  const unk=DIMS.filter(d=>g[d.k]==null&&p.s?.[d.k]==null).map(d=>d.t.toLowerCase());
+  return {str,risk,ask,idea:[...idea].slice(0,7),unk};
+}
+
+// ---------- render ----------
+function renderDims(){
+  const p=readForm(), g=suggest(p);
+  DIMS.forEach(d=>{
+    const ov=p.s?.[d.k], v=ov??g[d.k];
+    document.querySelectorAll(`.seg button[data-d=${d.k}]`).forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===v)));
+    $('#sg-'+d.k).textContent=g[d.k]==null?'No suggestion yet – answer above or pick a score':ov!=null&&ov!==g[d.k]?`Suggested ${g[d.k]} from your answers`:'Suggested from your answers';
+    $('#an-'+d.k).innerHTML=v?`<strong>${v} –</strong> ${esc(d.anc[v-1])}`+(ov!=null&&ov!==g[d.k]?` <span class="ov">Your override. <button type="button" class="link-btn" data-clear="${d.k}">Use suggestion</button></span>`:''):'';
+    $('#w-'+d.k).textContent=`Weight ${W[d.k]}`;
+  });
+}
+function renderRes(){
+  const p=readForm(), {score,s,known}=total(p), [v,vs]=verdict(score,s), pt=points(p), tm=timing(score,s);
+  const ul=(h,a)=>a.length?`<div class="pts"><h3>${h}</h3><ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'';
+  $('#res').innerHTML=`<h2 style="overflow-wrap:anywhere">${esc(p.name||'New partner')}</h2>
+   <div class="big"><span class="n">${score??'–'}</span><span class="v">${esc(v)}<small>${esc(vs)}${known<5&&score!=null?` · ${known} of 5 dimensions scored`:''}</small></span></div>
+   ${tm?`<p class="timing"><strong>${esc(tm[0])}</strong><br>${esc(tm[1])}</p>`:''}
+   <div class="bars">${DIMS.map(d=>{const x=s[d.k];return`<div class="bar${x!=null&&x<=2?' low':''}"><div class="l"><span>${esc(d.t)}</span><span>${x??'–'} / 5</span></div><div class="t"><div class="f" style="width:${x?x/5*100:0}%"></div></div></div>`}).join('')}</div>
+   ${s.gap!=null&&s.gap<=2?'<div class="flag">Low on gaps filled: this partner mostly duplicates what TJH already does.</div>':''}
+   ${s.warm!=null&&s.warm<=2&&score!=null&&score>=60?'<div class="flag">Good fit but a cold relationship – the next step is a warm introduction, not a pitch.</div>':''}
+   ${ul('Strengths',pt.str)}${ul('Risks and watch-outs',pt.risk)}${ul('Questions for the team or the partner',pt.ask)}${ul('Collaboration ideas',pt.idea)}${ul('Discovery call questions',DISC)}
+   ${pt.unk.length?`<div class="pts"><h3>Research still needed</h3><p style="margin:0">${esc(pt.unk.join(', '))}</p></div>`:''}
+   <div class="actions"><button type="button" class="btn primary" id="bCopy">Copy summary</button><button type="button" class="btn secondary" id="bPrompt">Copy research prompt</button></div>`;
+  $('#bCopy').onclick=copySummary;$('#bPrompt').onclick=copyPrompt;
+}
+function renderList(){
+  const q=$('#q').value.trim().toLowerCase();
+  const rows=partners.map(p=>({p,...total(p)})).filter(r=>!q||(r.p.name+' '+r.p.what+' '+r.p.owner).toLowerCase().includes(q)).sort((a,b)=>(b.score??-1)-(a.score??-1));
+  $('#plist').innerHTML=rows.length?rows.map(r=>`<li><button type="button" data-id="${esc(r.p.id)}" aria-current="${cur&&cur.id===r.p.id}"><span class="num">${r.score??'–'}</span><span><span class="nm">${esc(r.p.name||'Untitled')}</span><br><span class="vd">${esc((timing(r.score,r.s)||['Not scored'])[0])} · ${esc(lbl(STATS,r.p.stat))}</span></span></button></li>`).join(''):`<li class="empty">${partners.length?'No partners match your search.':'No partners saved yet. Fill in the form and save to start your ranked list.'}</li>`;
+  renderCov();
+  renderMeeting();
+}
+function renderCov(){
+  if(!partners.length){$('#covb').innerHTML='<p class="empty">Appears once you\'ve saved a few partners.</p>';return}
+  const strong=p=>(total(p).score??0)>=60;
+  const count=(arr,key)=>arr.map(([v,t])=>({t,n:partners.filter(p=>(p[key]||[]).includes(v)).length,s:partners.filter(p=>strong(p)&&(p[key]||[]).includes(v)).length}));
+  const reg={};partners.forEach(p=>(p.where||'').split(/,|;|\band\b|\//).map(x=>x.trim()).filter(Boolean).forEach(r=>{const k=r.toLowerCase();reg[k]=reg[k]||{t:r,n:0,s:0};reg[k].n++;if(strong(p))reg[k].s++}));
+  const max=Math.max(1,partners.length);
+  const bars=(h,rows,gapLabel)=>{const has=rows.filter(r=>r.n).sort((a,b)=>b.n-a.n),none=rows.filter(r=>!r.n);
+    return `<h3 style="margin:18px 0 6px">${h}</h3>`+(has.length?`<div class="bars" style="margin:0">${has.map(r=>`<div class="bar"><div class="l"><span>${esc(r.t)}</span><span>${r.n}${r.s?` · ${r.s} strong`:''}</span></div><div class="t"><div class="f" style="width:${r.n/max*100}%"></div></div></div>`).join('')}</div>`:'<p class="hint" style="margin:0">None recorded yet.</p>')
+     +(gapLabel&&none.length?`<p style="margin:8px 0 0;font-size:15px"><strong style="color:var(--warnink)">${gapLabel}:</strong> ${esc(none.map(r=>r.t).join(', '))}</p>`:'')};
+  $('#covb').innerHTML=bars('Communities',count(COMMS,'comms'),'No partner reaches')+bars('Regions',Object.values(reg))+bars('What partners add',count(ADDS,'adds'),'Nobody offers')
+   +'<p class="hint" style="margin:10px 0 0">"Strong" means a fit score of 60 or more.</p>';
+}
+function short(p){
+  const {score,s}=total(p), tm=timing(score,s), pt=points(p);
+  const hi=DIMS.filter(d=>s[d.k]>=4).map(d=>d.t.toLowerCase()), lo=DIMS.filter(d=>s[d.k]!=null&&s[d.k]<=2).map(d=>d.t.toLowerCase());
+  const why=[];
+  if(hi.length)why.push('Strong on '+hi.join(', ')+'.');
+  if(p.adds.length)why.push('Brings '+list(ADDS,p.adds.slice(0,3))+'.');
+  if(p.comms.length)why.push('Reaches '+list(COMMS,p.comms.slice(0,3))+(p.where?' in '+p.where:'')+'.');
+  if(!hi.length&&p.ov.length)why.push('Also covers '+list(AREAS,p.ov)+', like TJH.');
+  if(!why.length)why.push(p.what||'Not enough detail yet to say why.');
+  const watch=pt.risk.filter(x=>!x.startsWith('Research not yet checked'))[0]||(lo.length?'Weak on '+lo.join(', ')+'.':pt.unk.length?'Still to research: '+pt.unk.join(', ')+'.':'');
+  return {score,s,tm,why:why.join(' '),watch,next:tm?tm[1]:'Score this partner first'};
+}
+const GROUPS=['Reach out now','Reach out now, via an introduction','Next quarter','Revisit in 6 months','Not scored yet'];
+function meetingRows(){
+  return partners.map(p=>({p,...short(p)})).sort((a,b)=>(b.score??-1)-(a.score??-1));
+}
+function renderMeeting(){
+  const rows=meetingRows();
+  if(!rows.length){$('#mlist').innerHTML='<p class="empty">Save a few partners and they\'ll appear here, ranked, with a short summary each.</p>';$('#bCopyAll').disabled=true;return}
+  $('#bCopyAll').disabled=false;
+  $('#mlist').innerHTML=GROUPS.map(g=>{const rs=rows.filter(r=>(r.tm?r.tm[0]:'Not scored yet')===g);if(!rs.length)return'';
+    return `<h3 class="mgroup">${esc(g)} <span class="hint">(${rs.length})</span></h3><ol class="mrows">${rs.map(r=>`<li>
+      <span class="num">${r.score??'–'}</span>
+      <div><div class="mname"><button type="button" class="link-btn" data-open="${esc(r.p.id)}">${esc(r.p.name||'Untitled')}</button> <span class="hint">${esc(verdict(r.score,r.s)[0])} · ${esc(lbl(STATS,r.p.stat))}${r.p.owner?' · '+esc(r.p.owner):''}${r.p.checked?'':' · not yet checked'}</span></div>
+      <p><strong>Why:</strong> ${esc(r.why)}</p>
+      ${r.watch?`<p><strong>Watch:</strong> ${esc(r.watch)}</p>`:''}
+      <p><strong>Next:</strong> ${esc(r.next)}</p></div></li>`).join('')}</ol>`}).join('');
+}
+function copyAll(){
+  const rows=meetingRows(), L=['Partner prioritization – '+new Date().toLocaleDateString(),''];
+  GROUPS.forEach(g=>{const rs=rows.filter(r=>(r.tm?r.tm[0]:'Not scored yet')===g);if(!rs.length)return;
+    L.push(`${g} (${rs.length})`);
+    rs.forEach(r=>{L.push(`• ${r.p.name||'Untitled'} – ${r.score??'n/a'}/100, ${verdict(r.score,r.s)[0]}${r.p.owner?' (owner: '+r.p.owner+')':''}${r.p.checked?'':' [research not yet checked]'}`);
+      L.push('   Why: '+r.why);if(r.watch)L.push('   Watch: '+r.watch);L.push('   Next: '+r.next)});
+    L.push('')});
+  navigator.clipboard.writeText(L.join('\n')).then(()=>toast('All summaries copied'),()=>toast('Copy was blocked by the browser'));
+}
+function refresh(){renderDims();renderRes()}
+
+// ---------- copy ----------
+const DISC=['Where is your organization heading in the next six months?','What are your biggest challenges right now?','Who do you serve, and who would you like to reach?','What do you need that you don\'t have yet?','Then: share what TJH does, and look for one small win for both sides.'];
+function copyPrompt(){
+  const p=readForm();
+  const txt=`Research the organization "${p.name||'[organization name]'}"${p.url?` (${p.url})`:''} as a possible partner for The Job Hackers (thejobhackers.org), a volunteer nonprofit that helps people of all backgrounds get hired and grow their careers, with members in over 100 countries. TJH already covers: job placement and career transition, skills training, practical experience, and networking.
+
+For each point below, give what you can find, with a source link, and write "unknown" if you can't find it. Don't guess.
+
+1. Gaps filled: which of TJH's four areas do they also cover? What do they offer that TJH doesn't (for example hiring access, mentoring, funding, wellbeing support, industry expertise, media reach, events, tools, research, back-to-work support)?
+2. Reach and active community: total audience (followers, members, mailing list) and active members (monthly active, event turnout). Their main channels.
+3. Potential and stage: how old they are, how they're funded, how stable they seem, and how far they want to grow.
+4. Diversity and demographics: where their members are based, which communities they serve (for example career changers, women in tech, ethnic minority professionals, neurodivergent people, returners), and their professional field or association.
+5. Recency: any public sign of a link to The Job Hackers or the agile community.
+6. Are they mainly selling a product to job seekers?
+7. Two or three ideas for working together, from light (mentioning each other) to deep (a joint project).
+
+Finish with a two-sentence summary of why they might or might not be a good fit.`;
+  navigator.clipboard.writeText(txt).then(()=>toast('Research prompt copied – paste it into Claude'),()=>toast('Copy was blocked by the browser'));
+}
+function copySummary(){
+  const p=readForm(),{score,s}=total(p),[v]=verdict(score,s),pt=points(p),tm=timing(score,s);
+  const L=[`${p.name||'New partner'} – fit ${score??'n/a'}/100 (${v})`, tm?`Timing: ${tm[0]} – ${tm[1]}`:undefined, p.url, p.what, '',
+   ...DIMS.map(d=>`${d.t}: ${s[d.k]??'–'}/5`), ''];
+  const sec=(h,a)=>{if(a.length)L.push(h+':',...a.map(x=>'• '+x),'')};
+  sec('Strengths',pt.str);sec('Risks',pt.risk);sec('Questions',pt.ask);sec('Ideas',pt.idea);sec('Discovery call questions',DISC);
+  if(pt.unk.length)L.push('Research still needed: '+pt.unk.join(', '));
+  if(p.owner)L.push('Owner: '+p.owner);
+  const txt=L.filter((x,i)=>x!==undefined&&!(x===''&&L[i-1]==='')).join('\n');
+  navigator.clipboard.writeText(txt).then(()=>toast('Summary copied'),()=>toast('Copy was blocked by the browser'));
+}
+
+// ---------- storage ----------
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+async function save(p){
+  p.updated=Date.now();
+  const i=partners.findIndex(x=>x.id===p.id);if(i>=0)partners[i]=p;else partners.push(p);
+  if(db){try{await db.doc('partners/'+p.id).set(JSON.parse(JSON.stringify(p)))}catch(e){toast('Could not save for the team: '+(e.message||'error'))}}
+  else lsSet(LS,partners);
+  renderList();
+}
+async function remove(p){
+  partners=partners.filter(x=>x.id!==p.id);
+  if(db){try{await db.doc('partners/'+p.id).delete()}catch(e){toast('Could not delete: '+(e.message||'error'))}}
+  else lsSet(LS,partners);
+  renderList();
+}
+async function saveW(){if(db){try{await db.doc('config/weights').set({...W})}catch{}}else lsSet(LSW,W)}
+
+let tt;function toast(msg,undoFn){clearTimeout(tt);$('#tmsg').textContent=msg;$('#tundo').hidden=!undoFn;undo=undoFn;$('#toast').style.display='flex';tt=setTimeout(()=>$('#toast').style.display='none',6000)}
+$('#tundo').onclick=()=>{undo&&undo();$('#toast').style.display='none'};
+
+// ---------- events ----------
+function open(p){cur=JSON.parse(JSON.stringify(p));cur.s=cur.s||{};fillForm(cur);dirty=false;$('#bSave').disabled=false;refresh();renderList()}
+$('#f').addEventListener('input',()=>{dirty=true;cur=readForm();refresh()});
+$('#f').addEventListener('change',()=>{cur=readForm();refresh()});
+$('#dims').addEventListener('click',e=>{
+  const b=e.target.closest('.seg button'), c=e.target.closest('[data-clear]');
+  if(b){cur=readForm();cur.s={...cur.s,[b.dataset.d]:+b.dataset.n};dirty=true;refresh()}
+  if(c){cur=readForm();const s={...cur.s};delete s[c.dataset.clear];cur.s=s;dirty=true;refresh()}
+});
+$('#f').addEventListener('submit',async e=>{e.preventDefault();cur=readForm();if(!cur.name){$('#name').focus();return}
+  delete cur.sample;await save(cur);dirty=false;$('#sampleNote').hidden=true;toast('Saved '+cur.name)});
+$('#bNew').onclick=()=>{open(blank());$('#name').focus()};
+$('#plist').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;const p=partners.find(x=>x.id===b.dataset.id);if(p){open(p);if(innerWidth<860)$('#ed').scrollIntoView()}});
+$('#q').addEventListener('input',renderList);
+$('#bMeet').onclick=()=>$('#meeting').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+$('#bCopyAll').onclick=copyAll;
+$('#mlist').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;const p=partners.find(x=>x.id===b.dataset.open);if(p){open(p);$('#ed').scrollIntoView()}});
+$('#bDel').onclick=()=>{const p=readForm();if(!partners.some(x=>x.id===p.id)){open(blank());return}
+  $('#delMsg').textContent=`${p.name} will be removed from the shared list. You can undo straight after.`;$('#dlgDel').showModal()};
+$('#dlgDel').addEventListener('close',async()=>{if($('#dlgDel').returnValue!=='yes')return;const p=partners.find(x=>x.id===cur.id);if(!p)return;
+  await remove(p);open(blank());toast('Deleted '+p.name,()=>save(p).then(()=>open(p)))});
+$('#bEx').onclick=()=>{
+  const p={...blank(),id:cur.id,sample:true,name:'Bridge Into Tech Collective',url:'https://example.org',type:'community',contact:'Program lead',owner:'',stat:'research',
+   what:'Volunteer-run community helping career changers from healthcare and teaching move into tech roles, with monthly online meetups.',
+   ov:['net'],adds:['mentor','industry','comm'],total:'8200',active:'1400',chan:'Discord, LinkedIn, monthly newsletter',stage:'growing',stab:'ok',amb:'high',
+   geo:'multi',where:'UK, Ireland, Nigeria',comms:['career','women','eth'],focus:'healthcare and education switchers',rel:'met',last:'',intro:'',collab:['event'],depth:'present',seller:'no',notes:'Met their founder at a meetup.'};
+  const d=today();d.setMonth(d.getMonth()-4);p.last=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  cur=p;fillForm(p);dirty=true;refresh();
+};
+// weights
+$('#bWts').onclick=()=>{$('#wrows').innerHTML=DIMS.map(d=>`<div class="wr"><label for="wt-${d.k}">${esc(d.t)}</label><input id="wt-${d.k}" type="number" min="0" max="100" value="${+W[d.k]}"></div>`).join('');$('#dlgW').showModal()};
+$('#dlgW').addEventListener('close',()=>{const r=$('#dlgW').returnValue;
+  if(r==='ok'){DIMS.forEach(d=>W[d.k]=Math.max(0,+$('#wt-'+d.k).value||0));}
+  else if(r==='reset'){W={...DEFW}}else return;
+  saveW();refresh();renderList()});
+
+// theme switch
+function isDark(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
+function syncTheme(){const d=isDark();$('#bTheme').textContent=d?'Light mode':'Dark mode';$('#bTheme').setAttribute('aria-pressed',String(d))}
+$('#bTheme').onclick=()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('tjh-theme',t)}catch{};syncTheme()};
+const themeObs=new MutationObserver(syncTheme);themeObs.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncTheme);
+syncTheme();
+
+// ---------- AI fill-in ----------
+let ai=null, aiSearch=false, aiCtl=null;
+async function initAI(){
+  if(!window.claude?.use)return;
+  try{ai=await window.claude.use('sample')}catch{ai=null}
+  if(!ai)return;
+  try{aiSearch=!!(await ai.limits())?.webSearch}catch{}
+  $('#aibox').hidden=false;
+  if(!aiSearch)$('#aimsg').textContent='Web search isn\'t available here, so answers come from Claude\'s memory and may be out of date.';
+}
+const keys=a=>a.filter(x=>x[0]).map(([v,t])=>`${v} = ${t}`).join('; ');
+function aiPrompt(q){
+  return `You are researching a possible partner organization for The Job Hackers (thejobhackers.org), a volunteer nonprofit that helps people of all backgrounds get hired and grow their careers, with members in over 100 countries. TJH already covers job placement and career transition, skills training, practical experience, and networking.
+
+The organization to research: ${q}
+
+Search the web for it. Use only facts you can find; use null or [] when you can't find something. Never guess numbers.
+
+Return only a JSON object with these fields:
+{
+ "name": string, "url": string (their main website, https),
+ "type": one of [${keys(TYPES)}],
+ "what": string (one or two sentences on their mission and offer),
+ "ov": array of the TJH areas they ALSO cover, from [${keys(AREAS)}],
+ "adds": array of things they bring that TJH doesn't, from [${keys(ADDS)}],
+ "total": number or null (total audience: followers, members or mailing list),
+ "active": number or null (active members: monthly active, typical event turnout),
+ "chan": string (main channels),
+ "stage": one of [${keys(STAGES)}] or "",
+ "stab": one of [${keys(STAB)}] or "",
+ "amb": one of [${keys(AMB)}] or "",
+ "geo": one of [${keys(GEO)}] or "",
+ "where": string (main countries or regions, comma separated),
+ "comms": array from [${keys(COMMS)}] (only communities they clearly serve),
+ "focus": string (professional field or association),
+ "seller": one of [${keys(SELL)}] or "",
+ "depth": one of [${keys(DEPTH)}] (the collaboration depth that seems realistic),
+ "summary": string (two sentences on why they might or might not fit TJH),
+ "ideas": array of up to 3 short collaboration ideas,
+ "sources": array of {"url": string, "title": string} for the pages you used
+}`;
+}
+function applyAI(r){
+  if(!r||typeof r!=='object')throw new Error('Claude didn\'t return usable results');
+  const str=(v,n=400)=>typeof v==='string'?v.trim().slice(0,n):'';
+  const one=(arr,v)=>arr.some(a=>a[0]&&a[0]===v)?v:'';
+  const many=(arr,v)=>Array.isArray(v)?[...new Set(v.filter(x=>arr.some(a=>a[0]===x)))]:[];
+  const num=v=>(typeof v==='number'||(typeof v==='string'&&v.trim()!==''))&&Number.isFinite(+v)&&+v>=0?String(Math.round(+v)):'';
+  const https=v=>/^https?:\/\//i.test(str(v))?str(v):'';
+  const p=readForm();
+  const set=(k,v)=>{if(v!==''&&!(Array.isArray(v)&&!v.length))p[k]=v};
+  set('name',p.name||str(r.name,120));set('url',https(r.url));set('type',one(TYPES,r.type));set('what',str(r.what,600));
+  set('ov',many(AREAS,r.ov));set('adds',many(ADDS,r.adds));set('total',num(r.total));set('active',num(r.active));set('chan',str(r.chan,200));
+  set('stage',one(STAGES,r.stage));set('stab',one(STAB,r.stab));set('amb',one(AMB,r.amb));set('geo',one(GEO,r.geo));set('where',str(r.where,200));
+  set('comms',many(COMMS,r.comms));set('focus',str(r.focus,200));set('seller',one(SELL,r.seller));set('depth',one(DEPTH,r.depth));
+  const src=(Array.isArray(r.sources)?r.sources:[]).map(x=>({url:https(x?.url),title:str(x?.title,140)})).filter(x=>x.url).slice(0,8);
+  const ideas=(Array.isArray(r.ideas)?r.ideas:[]).map(x=>str(x,200)).filter(Boolean).slice(0,3);
+  const d=today(), stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const note=[`AI research ${stamp} (not yet checked):`,str(r.summary,600),ideas.length?'Ideas: '+ideas.join('; '):'',src.length?'Sources: '+src.map(x=>x.url).join(' '):''].filter(Boolean).join('\n');
+  p.notes=(p.notes?p.notes+'\n\n':'')+note;
+  p.checked=false;delete p.sample;
+  cur=p;fillForm(p);dirty=true;refresh();
+  $('#aisrc').innerHTML='';
+  src.forEach(x=>{const li=document.createElement('li'),a=document.createElement('a');a.href=x.url;a.textContent=x.title||x.url;a.target='_blank';a.rel='noopener';li.append(a);$('#aisrc').append(li)});
+  return src.length;
+}
+async function runAI(){
+  if(!ai)return;
+  const q=$('#aiq').value.trim()||$('#url').value.trim()||$('#name').value.trim();
+  if(!q){$('#aiq').focus();$('#aimsg').textContent='Paste a website or name first.';return}
+  aiCtl=new AbortController();
+  $('#bAI').disabled=true;$('#bAIstop').hidden=false;$('#aisrc').innerHTML='';
+  $('#aimsg').textContent='Researching'+(aiSearch?' the web':'')+'… this can take a minute.';
+  try{
+    const r=await ai.json(aiPrompt(q),{webSearch:aiSearch,signal:aiCtl.signal,modelTier:'default'});
+    const n=applyAI(r);
+    $('#aimsg').textContent=`Filled in from ${n?n+' source'+(n===1?'':'s'):'Claude\'s knowledge (no sources found)'}. Check every field, add what TJH knows (owner, recency), then save.`;
+    $('#ed').scrollIntoView();
+  }catch(e){
+    if(e?.name==='AbortError'||aiCtl.signal.aborted)$('#aimsg').textContent='Stopped.';
+    else if(e?.code==='not_granted'){$('#aimsg').textContent='Claude isn\'t allowed on this page for you.';}
+    else if(e?.code==='rate_limited')$('#aimsg').textContent='Too many requests right now. Try again in a minute.';
+    else $('#aimsg').textContent='Couldn\'t research that: '+(e?.message||'unknown error');
+  }finally{$('#bAI').disabled=false;$('#bAIstop').hidden=true;aiCtl=null}
+}
+$('#bAI').onclick=runAI;
+$('#aiq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();runAI()}});
+$('#bAIstop').onclick=()=>aiCtl?.abort();
+
+window.claude?.hot?.snapshot?.(()=>({cur:readForm()}));
+
+// ---------- boot ----------
+function boot(hot){
+  initAI();
+  open(hot?.cur||blank());
+  if(hot?.cur)dirty=true;
+  const local=()=>{partners=lsGet(LS)||[];W={...DEFW,...(lsGet(LSW)||{})};$('#status').textContent='Saved in this browser only – open the shared link to work as a team.';renderList();refresh()};
+  if(!window.claude?.use){local();return}
+  let done=false;const timer=setTimeout(()=>{if(!done)$('#status').textContent='Still connecting to the shared list…'},10000);
+  window.claude.use('db').then(d=>{
+    if(!d){done=true;clearTimeout(timer);local();return}
+    db=d;
+    db.collection('partners').onSnapshot(snap=>{done=true;clearTimeout(timer);
+      partners=snap.docs.map(x=>x.data()).map(x=>JSON.parse(JSON.stringify(x)));
+      $('#status').textContent=`Shared with the team · ${partners.length} partner${partners.length===1?'':'s'}`;
+      if(cur&&!dirty){const p=partners.find(x=>x.id===cur.id);if(p){cur=JSON.parse(JSON.stringify(p));fillForm(cur);refresh()}}
+      renderList();
+    },err=>{done=true;clearTimeout(timer);$('#status').textContent='Could not load the shared list: '+(err?.message||'error')});
+    db.doc('config/weights').onSnapshot(s=>{if(s.exists){W={...DEFW,...s.data()};refresh();renderList()}},()=>{});
+  }).catch(()=>{done=true;clearTimeout(timer);local()});
+}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

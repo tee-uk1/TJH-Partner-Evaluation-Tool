@@ -1,0 +1,45 @@
+# TJH partner fit evaluator
+
+A lightweight tool for The Job Hackers partnerships team. Add a prospective partner, answer guided questions, and get a fit score, a verdict, when to reach out, and talking points for your next meeting.
+
+## The rubric
+
+Partners are scored 1–5 on five dimensions, weighted into a fit score out of 100:
+
+1. **Gaps filled.** Do they complement TJH rather than duplicate it? TJH covers job placement and career transition, skills training, practical experience, and networking.
+2. **Reach and active community.** Total audience compared with active, engaged members.
+3. **Potential and stage.** Maturity, stability and ambition.
+4. **Diversity and demographics.** Geography, cultural representation and professional focus.
+5. **Recency.** How warm the relationship is currently.
+
+Scores are suggested from your answers, and you can override any of them. You can change the weights with the **Weights** button.
+
+## What it gives you
+
+- A fit score and verdict for each partner, with timing: reach out now, next quarter, or revisit in 6 months.
+- Strengths, risks, questions to ask, collaboration ideas, and discovery call questions.
+- A ranked list of partners, and a **Coverage** panel that shows which communities and regions your partners reach, and which they don't.
+- A **Meeting view** with a short summary of every partner and a **Copy all** button.
+- A **Copy research prompt** button that gives you a prompt to paste into Claude or another AI tool.
+- A light and dark mode switch.
+
+## Two versions
+
+| | Shared version on claude.ai | GitHub Pages version |
+|---|---|---|
+| Partner list | Shared with everyone you share the page with | Saved in your own browser only |
+| Fill in with AI (research from a website) | Yes | No |
+| Everything else | Yes | Yes |
+
+The shared list and the AI fill-in rely on claude.ai, so on GitHub Pages the tool saves partners in your browser instead and hides the AI box. Use the claude.ai version for team work.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `index.html` | The tool: markup and script |
+| `brand.css` | The Job Hackers house style, unchanged from the style guide |
+| `app.css` | This tool's own styles, including dark mode |
+| `assets/` | The TJH logo, in Lapis for light mode and white for dark mode |
+
+No build step. Open `index.html` in a browser, or serve the folder with any static host.

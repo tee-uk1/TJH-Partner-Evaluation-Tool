@@ -1,0 +1,264 @@
+/* =====================================================================
+ *  The Job Hackers: page styling, lifted from the Participant Card Generator.
+ *  Drop this file into another project and use the classes below.
+ *
+ *  Rules baked in:
+ *   - Every color comes from the brand tonal maps (Lapis, Saffron,
+ *     Sunglow, Mute Green) plus white. No grays, no one-off colors.
+ *   - Soft tinted backgrounds, never stark white.
+ *   - Panels are flat: a border, no shadow. Only the hero object
+ *     (an image, a preview) sits up off the page.
+ *   - Buttons are pills. Primary is Saffron with dark Lapis text.
+ *
+ *  Needs Lato (400/700/900) from Google Fonts, see style-guide.html.
+ * ===================================================================== */
+
+:root {
+  /* ---- Brand colors ---- */
+  --lapis: #333399;          /* headings, labels, links, outlines, focus */
+  --lapis-dark: #1f1f5e;     /* text on Saffron/Sunglow, field text */
+  --lapis-text: #4b4b81;     /* body and secondary text */
+  --lapis-200: #cacaed;      /* hover border */
+  --lapis-100: #d9d9f2;      /* borders, dividers, secondary hover fill */
+  --lapis-50: #f6f6fc;       /* page background, field background */
+
+  --saffron: #ff9933;        /* primary button */
+  --saffron-dark: #f77c00;   /* primary hover, required marks, step numbers */
+  --saffron-ink: #a95400;    /* "needs attention" text (readable on light) */
+  --saffron-50: #fffbf7;     /* panel background, text on Lapis */
+
+  --sunglow: #ffcc33;        /* highlight: selection, one attention-grabbing control */
+  --sunglow-light: #ffd147;  /* its hover */
+
+  --green: #99cc99;          /* Mute Green: in the palette, unused on the card page */
+
+  /* ---- Roles (use these in components) ---- */
+  --bg: var(--lapis-50);
+  --panel: var(--saffron-50);
+  --field: var(--lapis-50);
+  --text: var(--lapis-text);
+  --muted: var(--lapis-text); /* secondary text stays in the Lapis family */
+  --border: var(--lapis-100);
+  --on-dark: var(--saffron-50);
+
+  /* ---- Shape and depth ---- */
+  --radius: 14px;            /* panels */
+  --radius-field: 10px;      /* inputs */
+  --radius-pill: 999px;      /* buttons, chips */
+  --shadow-hero: 0 12px 28px -8px rgba(31, 31, 94, 0.30), 0 2px 6px rgba(31, 31, 94, 0.10);
+  --shadow-float: 0 6px 16px rgba(31, 31, 94, 0.28);
+
+  /* ---- Layout ---- */
+  --page-max: 1200px;
+  --gutter: 24px;
+
+  font-family: "Lato", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ---------- base ---------- */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  caret-color: var(--lapis);
+  accent-color: var(--lapis);
+}
+::selection { background: var(--sunglow); color: var(--lapis-dark); }
+:focus-visible { outline: 2px solid var(--lapis); outline-offset: 2px; }
+a { color: var(--lapis); font-weight: 700; text-underline-offset: 0.18em; }
+
+/* ---------- top bar ---------- */
+.topbar { border-bottom: 1px solid var(--border); background: var(--bg); }
+.topbar-inner {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 10px var(--gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand-link { display: flex; align-items: center; gap: 14px; text-decoration: none; }
+.brand { height: 60px; width: auto; display: block; }
+.tool-name {
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--lapis);
+  padding-left: 14px;
+  border-left: 2px solid var(--border);
+}
+
+/* ---------- page header ---------- */
+.site-header { max-width: var(--page-max); margin: 0 auto; padding: 40px var(--gutter) 8px; }
+h1, .h1 {
+  margin: 0 0 8px;
+  font-size: 38px;
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: var(--lapis);
+  text-wrap: balance;
+}
+h2, .h2 { margin: 0 0 4px; font-size: 24px; font-weight: 900; color: var(--lapis); }
+h3, .h3 { margin: 0; font-size: 15px; font-weight: 700; color: var(--lapis); }
+.lede { margin: 0; max-width: 60ch; font-size: 18px; color: var(--text); }
+
+/* Numbered steps: plain Saffron figures, no circles or badges */
+.steps {
+  list-style: none;
+  counter-reset: step;
+  padding: 0;
+  margin: 18px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--lapis-dark);
+}
+.steps li { counter-increment: step; display: flex; align-items: baseline; gap: 8px; }
+.steps li::before {
+  content: counter(step);
+  font-weight: 900;
+  color: var(--saffron-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- layout ---------- */
+.layout {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 28px var(--gutter) 56px;
+  display: grid;
+  grid-template-columns: minmax(300px, 420px) 1fr;
+  gap: 24px;
+  align-items: start;
+}
+.span-all { grid-column: 1 / -1; }
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--lapis);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+.divider { border-top: 1px solid var(--border); padding-top: 16px; }
+.hero { border-radius: 6px; box-shadow: var(--shadow-hero); max-width: 100%; height: auto; }
+
+/* ---------- form ---------- */
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
+label, .label { font-weight: 700; font-size: 15px; color: var(--lapis); }
+.req { color: var(--saffron-dark); }
+.opt, .counter { font-weight: 400; color: var(--muted); }
+.counter { float: right; font-size: 12px; }
+.hint { font-size: 14px; color: var(--muted); margin: 6px 0 8px; }
+
+input[type="text"], input[type="email"], input[type="url"], textarea, select {
+  font: inherit;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-field);
+  background: var(--field);
+  color: var(--lapis-dark);
+}
+textarea { resize: vertical; }
+input:focus, textarea:focus, select:focus {
+  outline: 2px solid var(--lapis);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+input[type="file"] { font: inherit; font-size: 14px; color: var(--text); }
+input[type="file"]::file-selector-button {
+  font: inherit;
+  font-weight: 700;
+  margin-right: 12px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--lapis);
+  box-shadow: inset 0 0 0 2px var(--lapis);
+  cursor: pointer;
+}
+input[type="file"]::file-selector-button:hover { background: var(--border); }
+
+/* Choice chips (use role="radiogroup" / aria-checked) */
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip {
+  font: inherit;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--field);
+  color: var(--lapis-dark);
+  cursor: pointer;
+}
+.chip:hover { border-color: var(--lapis-200); }
+.chip .dot { width: 22px; height: 22px; border-radius: 50%; display: inline-block; }
+.chip[aria-checked="true"] { border-color: var(--lapis); box-shadow: inset 0 0 0 1px var(--lapis); font-weight: 700; }
+
+/* ---------- buttons ---------- */
+.btn {
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  border: 0;
+  border-radius: var(--radius-pill);
+  padding: 11px 28px;
+  cursor: pointer;
+}
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+/* Dark Lapis on Saffron: light text on Saffron is only about 2:1 contrast */
+.btn.primary { background: var(--saffron); color: var(--lapis-dark); }
+.btn.primary:hover { background: var(--saffron-dark); }
+.btn.secondary { background: transparent; color: var(--lapis); box-shadow: inset 0 0 0 2px var(--lapis); }
+.btn.secondary:hover { background: var(--border); }
+/* One loud control per screen at most: Sunglow, floating */
+.btn.highlight { background: var(--sunglow); color: var(--lapis-dark); font-weight: 900; box-shadow: var(--shadow-float); }
+.btn.highlight:hover { background: var(--sunglow-light); }
+.btn.highlight[aria-pressed="true"] { background: var(--lapis); color: var(--on-dark); }
+
+.link-btn {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--lapis);
+  cursor: pointer;
+}
+.actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 22px 0 8px; }
+
+/* ---------- status text ---------- */
+.status-todo { font-size: 14px; font-weight: 700; color: var(--saffron-ink); }
+.status-done { font-size: 14px; font-weight: 700; color: var(--lapis); }
+
+/* ---------- motion ---------- */
+.pulse { animation: brand-pulse 1.2s ease-in-out 3; }
+@keyframes brand-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
+
+/* ---------- phones ---------- */
+@media (max-width: 600px) {
+  .topbar-inner { padding: 8px 16px; }
+  .brand { height: 46px; }
+  .tool-name { font-size: 14px; }
+  .site-header { padding: 24px 16px 0; }
+  h1, .h1 { font-size: 28px; }
+  .lede { font-size: 16px; }
+  .steps { flex-direction: column; gap: 4px; }
+  .layout { padding: 16px 12px 40px; gap: 16px; }
+  .panel { padding: 16px; }
+  .actions .btn { flex: 1 1 100%; }
+  /* 16px+ stops iOS Safari zooming in when a field is tapped */
+  input[type="text"], input[type="email"], input[type="url"], textarea, select { font-size: 16px; }
+}
