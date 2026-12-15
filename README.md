@@ -20,7 +20,7 @@ Scores are suggested from your answers, and you can override any of them. You ca
 - Strengths, risks, questions to ask, collaboration ideas, and discovery call questions.
 - A ranked list of partners, and a **Coverage** panel that shows which communities and regions your partners reach, and which they don't.
 - A **Meeting view** with a short summary of every partner and a **Copy all** button.
-- A **Copy research prompt** button that gives you a prompt to paste into Claude or another AI tool.
+- A **Copy research prompt** button that gives you a prompt for Claude or another AI tool. Paste the answer into **Paste AI results** to fill in the form.
 - A light and dark mode switch.
 - **Export backup** and **Import backup**, to keep a copy of your partner list and move it between versions of the tool.
 
@@ -29,11 +29,12 @@ Scores are suggested from your answers, and you can override any of them. You ca
 | | Shared version on claude.ai | GitHub Pages version |
 |---|---|---|
 | Partner list | Shared with everyone you share the page with | Saved in your own browser only |
-| Fill in with AI (research from a website) | Yes | No |
+| One-click AI research from a website | Yes, if you're signed in to Claude | No |
+| Paste AI results from any AI tool | Yes | Yes |
 | Export and import backups | Yes | Yes |
 | Everything else | Yes | Yes |
 
-The shared list and the AI fill-in rely on claude.ai, so on GitHub Pages the tool saves partners in your browser instead and hides the AI box. Use the claude.ai version for team work. On the GitHub version, export a backup regularly, because clearing your browser data deletes the list.
+The shared list and the AI fill-in rely on claude.ai, so on GitHub Pages the tool saves partners in your browser instead and one-click research is off. Use the claude.ai version for team work. On the GitHub version, export a backup regularly, because clearing your browser data deletes the list.
 
 ## Files
 

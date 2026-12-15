@@ -203,3 +203,11 @@ input[type="file"]::file-selector-button:hover{background:var(--border)}
 .big{align-items:center}
 .big .n{flex:none;font-size:clamp(56px,22cqi,88px)}
 .big .v{flex:1 1 auto}
+
+/* Paste AI results */
+#aioff{margin:10px 0 0}
+#aipaste{margin-top:14px;border-top:1px solid var(--border);padding-top:10px}
+#aipaste summary{cursor:pointer;font-weight:700;color:var(--head);min-height:32px}
+#aipaste ol{margin:4px 0 12px;padding-left:22px;font-size:15px}
+#aipaste textarea{margin-bottom:10px}
+#aipaste .btn{font-size:16px;padding:8px 20px;min-height:44px}

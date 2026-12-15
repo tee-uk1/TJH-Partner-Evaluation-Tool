@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TJH partner fit</title>
-<meta name="claude:search" content="A partner evaluation tool that scores prospective partners against a five-part rubric: gaps filled, reach and active community, potential and stage, diversity and demographics, and recency (how warm the relationship is). Add a partner, answer guided questions, and get a weighted fit score, a verdict, when to reach out, discovery call questions, a research prompt and talking points for a partnerships meeting. Works like a scorecard or lead-qualification sheet with a ranked list of all partners and a Fill in with AI box that researches a partner from their website, a meeting view with a short ranked summary of every partner, a light and dark mode switch, export and import of a backup file, and a coverage panel showing which communities, regions and contributions those partners reach.">
+<meta name="claude:search" content="A partner evaluation tool that scores prospective partners against a five-part rubric: gaps filled, reach and active community, potential and stage, diversity and demographics, and recency (how warm the relationship is). Add a partner, answer guided questions, and get a weighted fit score, a verdict, when to reach out, discovery call questions, a research prompt and talking points for a partnerships meeting. Works like a scorecard or lead-qualification sheet with a ranked list of all partners and a Fill in with AI box that researches a partner from their website or takes pasted answers from any AI tool, a meeting view with a short ranked summary of every partner, a light and dark mode switch, export and import of a backup file, and a coverage panel showing which communities, regions and contributions those partners reach.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
@@ -48,16 +48,29 @@
 
     <section id="ed" class="col-form">
     <form id="f" class="panel" autocomplete="off">
-      <div id="aibox" class="aibox" hidden>
+      <div id="aibox" class="aibox">
         <h2>Fill in with AI</h2>
-        <p class="hint" style="margin:4px 0 10px">Paste the partner's website (or their name). Claude searches the web and fills in the form below. Nothing is saved until you check it and click Save.</p>
+        <p class="hint" style="margin:4px 0 10px">Enter the partner's website or name, then research it here or in any AI tool. Nothing is saved until you check it and click Save.</p>
         <div class="airow">
           <input id="aiq" type="text" placeholder="https://their-website.org" aria-label="Partner website or name">
-          <button id="bAI" class="btn primary" type="button">Research and fill in</button>
+          <button id="bAI" class="btn primary" type="button" hidden>Research and fill in</button>
           <button id="bAIstop" class="link-btn" type="button" hidden>Stop</button>
         </div>
+        <p id="aioff" class="hint" role="status">Checking whether one-click research is available to you…</p>
         <p id="aimsg" class="hint" role="status" aria-live="polite" style="margin:8px 0 0"></p>
         <ul id="aisrc" class="aisrc"></ul>
+        <details id="aipaste">
+          <summary>Paste AI results</summary>
+          <ol>
+            <li>Copy the prompt and paste it into an AI tool that can search the web, such as Claude, ChatGPT or Gemini.</li>
+            <li>Copy its whole answer, paste it below, then click Fill in the form.</li>
+          </ol>
+          <button id="bPastePrompt" class="btn secondary" type="button">Copy prompt</button>
+          <label for="aitxt">The AI tool's answer</label>
+          <textarea id="aitxt" rows="5"></textarea>
+          <button id="bPasteGo" class="btn secondary" type="button">Fill in the form</button>
+          <p id="pastemsg" class="hint" role="status" aria-live="polite"></p>
+        </details>
       </div>
       <fieldset>
         <legend><h2>The partner</h2></legend>
@@ -370,7 +383,7 @@ function renderRes(){
    ${ul('Strengths',pt.str)}${ul('Risks and watch-outs',pt.risk)}${ul('Questions for the team or the partner',pt.ask)}${ul('Collaboration ideas',pt.idea)}${ul('Discovery call questions',DISC)}
    ${pt.unk.length?`<div class="pts"><h3>Research still needed</h3><p style="margin:0">${esc(pt.unk.join(', '))}</p></div>`:''}
    <div class="actions"><button type="button" class="btn primary" id="bCopy">Copy summary</button><button type="button" class="btn secondary" id="bPrompt">Copy research prompt</button></div>`;
-  $('#bCopy').onclick=copySummary;$('#bPrompt').onclick=copyPrompt;
+  $('#bCopy').onclick=copySummary;$('#bPrompt').onclick=()=>{const p=readForm();$('#aipaste').open=true;copyPrompt([p.name,p.url].filter(Boolean).join(', ')||$('#aiq').value.trim())};
 }
 function renderList(){
   const q=$('#q').value.trim().toLowerCase();
@@ -432,22 +445,9 @@ function refresh(){renderDims();renderRes()}
 
 // ---------- copy ----------
 const DISC=['Where is your organization heading in the next six months?','What are your biggest challenges right now?','Who do you serve, and who would you like to reach?','What do you need that you don\'t have yet?','Then: share what TJH does, and look for one small win for both sides.'];
-function copyPrompt(){
-  const p=readForm();
-  const txt=`Research the organization "${p.name||'[organization name]'}"${p.url?` (${p.url})`:''} as a possible partner for The Job Hackers (thejobhackers.org), a volunteer nonprofit that helps people of all backgrounds get hired and grow their careers, with members in over 100 countries. TJH already covers: job placement and career transition, skills training, practical experience, and networking.
-
-For each point below, give what you can find, with a source link, and write "unknown" if you can't find it. Don't guess.
-
-1. Gaps filled: which of TJH's four areas do they also cover? What do they offer that TJH doesn't (for example hiring access, mentoring, funding, wellbeing support, industry expertise, media reach, events, tools, research, back-to-work support)?
-2. Reach and active community: total audience (followers, members, mailing list) and active members (monthly active, event turnout). Their main channels.
-3. Potential and stage: how old they are, how they're funded, how stable they seem, and how far they want to grow.
-4. Diversity and demographics: where their members are based, which communities they serve (for example career changers, women in tech, ethnic minority professionals, neurodivergent people, returners), and their professional field or association.
-5. Recency: any public sign of a link to The Job Hackers or the agile community.
-6. Are they mainly selling a product to job seekers?
-7. Two or three ideas for working together, from light (mentioning each other) to deep (a joint project).
-
-Finish with a two-sentence summary of why they might or might not be a good fit.`;
-  navigator.clipboard.writeText(txt).then(()=>toast('Research prompt copied – paste it into Claude'),()=>toast('Copy was blocked by the browser'));
+function copyPrompt(q){
+  if(!q){toast('Enter a website or name first');$('#aiq').focus();return}
+  navigator.clipboard.writeText(aiPrompt(q)).then(()=>toast('Prompt copied. Paste the answer into "Paste AI results".'),()=>toast('Copy was blocked by the browser'));
 }
 function copySummary(){
   const p=readForm(),{score,s}=total(p),[v]=verdict(score,s),pt=points(p),tm=timing(score,s);
@@ -587,12 +587,13 @@ syncTheme();
 
 // ---------- AI fill-in ----------
 let ai=null, aiSearch=false, aiCtl=null;
+function aiOff(msg){ai=null;$('#bAI').hidden=true;$('#aioff').hidden=false;$('#aioff').textContent=msg;$('#aipaste').open=true}
 async function initAI(){
-  if(!window.claude?.use)return;
+  if(!window.claude?.use){aiOff('One-click research only works on the claude.ai version of this tool. You can still use any AI tool with the steps below.');return}
   try{ai=await window.claude.use('sample')}catch{ai=null}
-  if(!ai)return;
+  if(!ai){aiOff('One-click research isn\'t available to you here. Sign in to your own Claude account and reload the page. If that doesn\'t help, ask the page\'s owner to invite you by email. You can still use any AI tool with the steps below.');return}
   try{aiSearch=!!(await ai.limits())?.webSearch}catch{}
-  $('#aibox').hidden=false;
+  $('#aioff').hidden=true;$('#bAI').hidden=false;
   if(!aiSearch)$('#aimsg').textContent='Web search isn\'t available here, so answers come from Claude\'s memory and may be out of date.';
 }
 const keys=a=>a.filter(x=>x[0]).map(([v,t])=>`${v} = ${t}`).join('; ');
@@ -630,9 +631,10 @@ Return only a JSON object with these fields:
 function applyAI(r){
   if(!r||typeof r!=='object')throw new Error('Claude didn\'t return usable results');
   const str=(v,n=400)=>typeof v==='string'?v.trim().slice(0,n):'';
-  const one=(arr,v)=>arr.some(a=>a[0]&&a[0]===v)?v:'';
-  const many=(arr,v)=>Array.isArray(v)?[...new Set(v.filter(x=>arr.some(a=>a[0]===x)))]:[];
-  const num=v=>(typeof v==='number'||(typeof v==='string'&&v.trim()!==''))&&Number.isFinite(+v)&&+v>=0?String(Math.round(+v)):'';
+  const norm=v=>String(v??'').trim().toLowerCase();
+  const one=(arr,v)=>(norm(v)&&arr.find(a=>a[0]&&(norm(a[0])===norm(v)||norm(a[1])===norm(v)||norm(a[0]+' = '+a[1])===norm(v)))||[''])[0];
+  const many=(arr,v)=>Array.isArray(v)?[...new Set(v.map(x=>one(arr,x)).filter(Boolean))]:[];
+  const num=x=>{const v=typeof x==='string'?x.replace(/[,\s]/g,''):x;return (typeof v==='number'||(typeof v==='string'&&v.trim()!==''))&&Number.isFinite(+v)&&+v>=0?String(Math.round(+v)):''};
   const https=v=>/^https?:\/\//i.test(str(v))?str(v):'';
   const p=readForm();
   const set=(k,v)=>{if(v!==''&&!(Array.isArray(v)&&!v.length))p[k]=v};
@@ -665,13 +667,29 @@ async function runAI(){
     $('#ed').scrollIntoView();
   }catch(e){
     if(e?.name==='AbortError'||aiCtl.signal.aborted)$('#aimsg').textContent='Stopped.';
-    else if(e?.code==='not_granted'){$('#aimsg').textContent='Claude isn\'t allowed on this page for you.';}
+    else if(['not_granted','sampling_disabled','capability_disabled','not_declared','capability_removed'].includes(e?.code)){$('#aimsg').textContent='';aiOff(e.code==='not_granted'?'Claude wasn\'t allowed to run on this page. Reload the page and choose Allow to use one-click research, or use any AI tool with the steps below.':'One-click research isn\'t available on your Claude account. You can still use any AI tool with the steps below.');}
     else if(e?.code==='rate_limited')$('#aimsg').textContent='Too many requests right now. Try again in a minute.';
     else $('#aimsg').textContent='Couldn\'t research that: '+(e?.message||'unknown error');
   }finally{$('#bAI').disabled=false;$('#bAIstop').hidden=true;aiCtl=null}
 }
 $('#bAI').onclick=runAI;
-$('#aiq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();runAI()}});
+function parseAI(t){
+  const a=t.indexOf('{'),b=t.lastIndexOf('}');
+  if(a<0||b<=a)return null;
+  const j=t.slice(a,b+1);
+  for(const x of [j,j.replace(/[\u201c\u201d]/g,'"')])try{const r=JSON.parse(x);if(r&&typeof r==='object'&&(typeof r.name==='string'||typeof r.what==='string'))return r}catch{}
+  return null;
+}
+$('#bPastePrompt').onclick=()=>{const p=readForm();copyPrompt($('#aiq').value.trim()||[p.name,p.url].filter(Boolean).join(', '))};
+$('#bPasteGo').onclick=()=>{
+  const t=$('#aitxt').value.trim(),m=$('#pastemsg');
+  if(!t){m.textContent='Paste the answer first.';$('#aitxt').focus();return}
+  const r=parseAI(t);
+  if(!r){m.textContent='That answer can\'t be read. Use Copy prompt above, then paste the AI tool\'s whole answer, from the first { to the last }.';return}
+  applyAI(r);$('#aitxt').value='';
+  m.textContent='Form filled in. Check every field, add what TJH knows (owner, recency), then save.';
+};
+$('#aiq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!$('#bAI').disabled)runAI()}});
 $('#bAIstop').onclick=()=>aiCtl?.abort();
 
 window.claude?.hot?.snapshot?.(()=>({cur:readForm()}));
@@ -682,7 +700,7 @@ function boot(hot){
   window.claude?.use?.('downloads').then(d=>{dl=d}).catch(()=>{});
   open(hot?.cur||blank());
   if(hot?.cur)dirty=true;
-  const local=()=>{partners=lsGet(LS)||[];W={...DEFW,...(lsGet(LSW)||{})};$('#status').textContent='Saved in this browser only – open the shared link to work as a team.';renderList();refresh()};
+  const local=()=>{partners=lsGet(LS)||[];W={...DEFW,...(lsGet(LSW)||{})};$('#status').textContent=window.claude?.use?'Saved in this browser only. Sign in to Claude and reload to use the team list.':'Saved in this browser only. Use the claude.ai version to work as a team.';renderList();refresh()};
   if(!window.claude?.use){local();return}
   let done=false;const timer=setTimeout(()=>{if(!done)$('#status').textContent='Still connecting to the shared list…'},10000);
   window.claude.use('db').then(d=>{
